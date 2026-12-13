@@ -75,6 +75,9 @@ jobs:
       - name: QA-09 encryption and integrity fixtures
         if: github.ref == 'refs/heads/standardize/qa09-encryption' || github.event_name == 'workflow_dispatch'
         run: bash tests/qa09-encryption.sh
+      - name: QA-10 USB transport and accessory lifecycle
+        if: github.ref == 'refs/heads/standardize/qa10-usb-transport' || github.event_name == 'workflow_dispatch'
+        run: bash tests/qa10-usb.sh
       - name: QA-04 independent artifact integrity
         if: github.ref == 'refs/heads/standardize/qa04-artifact-integrity' || github.event_name == 'workflow_dispatch'
         env:
