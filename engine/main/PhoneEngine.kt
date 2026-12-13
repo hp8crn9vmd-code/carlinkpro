@@ -17,7 +17,22 @@ class Grant(val pin: ByteArray, val clientId: ByteArray, val model: String) : Au
 open class Route(val peer: Inet4Address, val port: Int = 57209, val bind: (Socket) -> Unit = {}) : AutoCloseable {
     init { require(port in 1..65535 && !peer.isAnyLocalAddress && !peer.isMulticastAddress) }
     internal open fun prepare(lost: () -> Unit) {}
-    internal open fun confirmed() {}
+    internal open fun localPort(port: Int) = port
+    internal open fun bound(port: Int, actual: Int) {}
+    internal open fun authenticate(socket: Socket, grant: Grant, listen: (Inet4Address, ByteArray) -> Unit,
+                                   sent: () -> Unit): End? {
+        var confirmed = false
+        val result = ExperimentalAuthExchange.run(socket, peer, port, grant.pin, grant.clientId, grant.model,
+            onAuthenticated = listen, confirmed = { confirmed = true; sent() }, bind = bind)
+        return when {
+            confirmed -> null
+            result.startsWith("RESPONSE_") -> End.REJECTED
+            result == "TIMEOUT" -> End.TIMEOUT
+            result in setOf("TRUNCATED_OR_CLOSED", "IO_FAILURE", "BIND_FAILED") -> End.LOST
+            result == "INVALID_FRAME_OR_INPUT" -> End.INVALID
+            else -> End.LOCAL_ERROR
+        }
+    }
     internal open fun configure(source: WfdSource) {}
     override fun close() {}
 }
@@ -55,7 +70,7 @@ class PhoneEngine(
 
     override fun close() {
         cancelled.countDown()
-        current?.finish(End.CANCELLED)
+        current?.cancel()
     }
 
     fun run(): End {
@@ -89,6 +104,10 @@ class PhoneEngine(
         @Volatile private var published = false
         private lateinit var link: Route
 
+        fun cancel() {
+            finish(End.CANCELLED)
+            if (::link.isInitialized && link is UsbRoute) link.close()
+        }
         fun finish(reason: End) {
             if (end.complete(reason)) {
                 playing.countDown()
@@ -111,22 +130,12 @@ class PhoneEngine(
             val result = (authorize(link) ?: return End.DENIED).use { grant ->
                 link.prepare { finish(End.LOST) }
                 if (end.isDone) return end.get()
-                ExperimentalAuthExchange.run(auth, link.peer, link.port, grant.pin, grant.clientId, grant.model,
-                    onAuthenticated = { local, key ->
-                        try { listen(local, key) } finally { key.fill(0) }
-                    }, confirmed = {
-                        link.confirmed()
-                        advance(sent = true)
-                    }, bind = link.bind)
+                link.authenticate(auth, grant, { local, key ->
+                    try { listen(local, key) } finally { key.fill(0) }
+                }, { advance(sent = true) })
             }
             if (end.isDone) return end.get()
-            if (!confirmed) return when {
-                result.startsWith("RESPONSE_") -> End.REJECTED
-                result == "TIMEOUT" -> End.TIMEOUT
-                result in setOf("TRUNCATED_OR_CLOSED", "IO_FAILURE", "BIND_FAILED") -> End.LOST
-                result == "INVALID_FRAME_OR_INPUT" -> End.INVALID
-                else -> End.LOCAL_ERROR
-            }
+            if (result != null) return result
             if (!playing.await(35, TimeUnit.SECONDS)) finish(End.TIMEOUT)
             return end.get()
         }
@@ -153,7 +162,7 @@ class PhoneEngine(
             own(AutoCloseable { touchKey.fill(0) })
             for (port in listOf(SessionControlServer.MEDIA_PORT, SessionControlServer.SENSOR_PORT, SessionControlServer.PORT)) {
                 val active = port == SessionControlServer.PORT
-                val server = own(SessionControlServer(local, key.copyOf(), port, active, onFrame = {
+                val server = own(SessionControlServer(local, key.copyOf(), link.localPort(port), active, onFrame = {
                     if (active && it.category == UCarFrameWriter.CATEGORY_CONTROL) when (it.method) {
                         SessionControlServer.METHOD_DISCONNECT -> finish(End.DISCONNECTED)
                         SessionControlServer.METHOD_CAR_TO_FOREGROUND -> onIdr()
@@ -168,13 +177,15 @@ class PhoneEngine(
                 }))
                 server.expectedPeer = link.peer
                 server.start()
+                link.bound(port, server.boundPort)
             }
-            val touch = own(UibcServer(local, onEvent = {
+            val touch = own(UibcServer(local, link.localPort(UibcServer.PORT), onEvent = {
                 if (published && !end.isDone) onTouch(it)
             }, onStatus = {}, decrypt = { runCatching { ExperimentalAuthCrypto.sessionOpen(touchKey, it) }.getOrNull() }))
             touch.expectedPeer = link.peer
             touch.start()
-            val source = own(WfdSource(local, onStatus = {}, onPlay = { play ->
+            link.bound(UibcServer.PORT, touch.boundPort)
+            val source = own(WfdSource(local, link.localPort(WfdSource.RTSP_PORT), onStatus = {}, onPlay = { play ->
                 try { startMedia(local, play) } catch (_: Exception) { finish(End.LOST) }
             }, onIdrRequest = onIdr, onStop = {
                 finish(if (it == "TEARDOWN") End.DISCONNECTED else End.LOST)
@@ -182,10 +193,12 @@ class PhoneEngine(
             source.expectedPeer = link.peer
             link.configure(source)
             source.start()
+            link.bound(WfdSource.RTSP_PORT, source.boundPort)
         }
 
         private fun startMedia(local: Inet4Address, play: WfdPlay) {
             val tcp = play.rtpTcp
+            if (link is UsbRoute && tcp == null) throw IOException("USB requires TCP RTP")
             val udp = if (tcp == null) own(DatagramSocket(null)).apply {
                 bind(InetSocketAddress(local, WfdSource.RTP_SERVER_PORT))
                 connect(play.sink, play.rtpPort)

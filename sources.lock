@@ -14,9 +14,9 @@ eb52267d76dae8f45c66d8170e11c71ba51bb18e android/projection/src/test/kotlin/org/
 8f3da0329a18ef04952a4d0d092499fd7542048f android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/AdvertisementEvidence.kt
 1f6e604ee76b0caec22fd38dd91aa123c43dd461 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/BleBootstrap.kt
 3723f6735876185d07f687d4d8d1bb570f99d809 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/BootstrapDelivery.kt
-f447d4c9c2f01416402e357de5cbdab8adc664bb android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/ExperimentalAuthCrypto.kt
+243160f8c4f8ae1fd78f990e20e5c64db604a713 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/ExperimentalAuthCrypto.kt
 ce6ad8c527346ee7ed54364b9fbc14fa4ecbb053 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/ExperimentalAuthWire.kt
-0f4a79e00c9ea04a6c0d6e220cd94b239f88fcb7 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/ExperimentalNormalAuth.kt
+7eebd97b9fba8c01e62749d745e5c21b272042cf android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/ExperimentalNormalAuth.kt
 e6b850d0fe1d6311813228d85c8ab9f80cdffcd3 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/GattInspection.kt
 4eb96c2478903f03c8b3ad1c4ec3c53258714fbf android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/NormalLinkReadiness.kt
 3aca29399dbd61636f7db4950c7c349f646d3ade android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/PlatformP2pAddress.kt

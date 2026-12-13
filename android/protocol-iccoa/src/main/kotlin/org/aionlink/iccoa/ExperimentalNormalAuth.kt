@@ -14,7 +14,7 @@ enum class PeerCheck { VERIFIED_PROOF_AND_SIGNATURE, BAD_VERSION_OR_RESULT, MISS
 
 /** Single-use candidate for the normal key-negotiation stage. A verified response yields a session key
  * used only for the observed AuthConfirm; acceptance by the receiver is not implied. */
-class ExperimentalNormalAuth(pinInput: ByteArray, clientId: ByteArray, model: String, workModes: Int) : AutoCloseable {
+class ExperimentalNormalAuth(pinInput: ByteArray, clientId: ByteArray, model: String, workModes: Int, private val usb: Boolean = false) : AutoCloseable {
     private var pin: ByteArray? = null
     private var authPair: KeyPair? = null
     private var agreementPair: KeyPair? = null
@@ -25,7 +25,7 @@ class ExperimentalNormalAuth(pinInput: ByteArray, clientId: ByteArray, model: St
     private var issued = false
     private var sessionKey: ByteArray? = null
     init {
-        require(pinInput.size == 6 && pinInput.all { it in 48..57 })
+        require((pinInput.size == 6 && pinInput.all { it in 48..57 }) || (usb && ExperimentalAuthCrypto.usbPin(pinInput)))
         require(id.size in 1..64 && phoneModel.toByteArray(Charsets.UTF_8).size in 1..64 && modes >= 0)
         val generator = KeyPairGenerator.getInstance("EC").apply { initialize(ECGenParameterSpec("secp256r1")) }
         authPair = generator.generateKeyPair()
@@ -53,7 +53,9 @@ class ExperimentalNormalAuth(pinInput: ByteArray, clientId: ByteArray, model: St
     fun verify(response: ExperimentalAuthWire.Response): PeerCheck {
         check(issued && pin != null) { "Attempt unavailable" }
         try {
-            if (response.version != 1793 || (response.result ?: 0) != 0) return PeerCheck.BAD_VERSION_OR_RESULT
+            // The USB receiver may select v1.5 normal cast. All cryptographic checks below remain mandatory.
+            val usb15 = usb && response.version == 1281 && response.workModes == 1
+            if ((!usb15 && response.version != 1793) || (response.result ?: 0) != 0) return PeerCheck.BAD_VERSION_OR_RESULT
             val peerAuth = response.authPoint ?: return PeerCheck.MISSING_OR_INVALID_FIELDS
             val peerProof = response.proof ?: return PeerCheck.MISSING_OR_INVALID_FIELDS
             val peerAgreement = response.agreementPoint ?: return PeerCheck.MISSING_OR_INVALID_FIELDS

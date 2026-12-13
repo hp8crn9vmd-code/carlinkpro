@@ -53,8 +53,12 @@ object ExperimentalAuthCrypto {
         return try { MessageDigest.isEqual(expected, peerProof) } finally { expected.fill(0) }
     }
 
+    internal fun usbPin(value: ByteArray) = value.size == 8 && value.all {
+        it.toInt() in 48..57 || it.toInt() in 65..90 || it.toInt() in 97..122 || it.toInt() in listOf(43, 47)
+    }
+
     private fun proof(points: Array<ByteArray>, nonces: Array<ByteArray>, pin: ByteArray): ByteArray {
-        require(pin.size == 6 && pin.all { it in 48..57 }) { "PIN must contain six ASCII digits" }
+        require((pin.size == 6 && pin.all { it in 48..57 }) || usbPin(pin)) { "Invalid PIN format" }
         val digest = MessageDigest.getInstance("SHA-256")
         nonces.forEach(digest::update)
         val derivedKey = digest.digest(pin)

@@ -31,10 +31,10 @@ receiver implementations. Upstream reports do not establish interoperability of 
   and encryption, session state, Wi-Fi control sockets, WFD negotiation and UIBC touch.
   TsRtpStreamer accepts encoded Annex B video and ADTS audio. It does not capture or encode.
 - The generic upstream adapter always returns Unsupported and is excluded. SessionCoordinator
-  needs an adapter. No integrated discovery-to-stream lifecycle or proven USB session yet.
+  needs an adapter. PhoneEngine orchestrates the components directly. USB is emulator-tested only.
 - Device interoperability, on-device credential provisioning, radio reconnects, latency, sustained throughput,
   soak stability and security review remain outstanding. Kotlin warns about ServerPort copy visibility.
-- 109 JVM tests passed with loopback enabled on Java 21, including synthetic peers.
+- 112 JVM tests passed with loopback enabled on Java 21, including synthetic peers.
 
 ## Optional Android transports
 
@@ -76,3 +76,31 @@ Denial, rejected proof, explicit teardown and cancellation stop retries.
 confirmation and TCP routing hooks, and test helper visibility. The independent
 software receiver exercises real loopback sockets, proof verification, forced CONTROL
 loss, reauthentication, RTSP, RTP/UDP and UIBC. This is JVM peer emulation.
+
+## USB integration and independent receiver test
+
+Use a fresh UsbRoute with a paired input and output per attempt. Provide a release
+handler that unblocks both directions. The library announces RTSP and UIBC, handles
+dynamic AUTH and RTP offers and routes CONTROL, MEDIA, SENSOR, RTSP and UIBC through
+session-local loopback sockets. It validates the port/type allowlist, frame lengths
+and channel uniqueness. The local payload cap is 1 MiB. USB RTP requires TCP.
+MEDIA and SENSOR use passive framing and acknowledgements. Auxiliary voice, call
+audio, sensors and OEM extensions have no end-to-end coverage.
+
+2026-12-13 changes add support for an explicitly supplied eight-character USB PIN
+(Base64 alphabet) alongside the six-digit path. No device-derived PIN generation.
+The USB peer may select v1.5 (1281) normal cast, with the same proof, P-256
+signature and AES-GCM checks. Wireless still requires v1.7 and a six-digit PIN.
+The phone advertises AionLink's supported modes. There is no OEM impersonation.
+
+After the standard build, run `./interop.sh` with GCC, tar, Git, Linux and loopback
+access. Optionally pass a local Git clone of [touareg-iccoa](https://github.com/luanqibazao0123-bot/touareg-iccoa/tree/ec7f19d8d7dbf8ac4de3810b8a56c3c362f5d4e8).
+The script builds that pinned receiver separately in a temporary directory. No
+receiver sources, credentials or binaries ship in the phone library. Relevant
+evidence is in src/iccoa_usb_aoa.h, src/iccoa_session.c, src/iccoa_crypto.c and
+tests/test_e2e_s26u.c. Its code and dependencies retain their own licenses.
+
+Verified the C receiver independently authenticated the synthetic peer, reached
+RTSP PLAY, and parsed RTP, TS tables, H.264 PES and ADTS framing. Its deliberate
+exit simulates detach. The fixture uses synthetic payloads and a test-only PIN.
+It does not verify decoding, physical AOA transfers or certification.
