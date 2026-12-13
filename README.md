@@ -1,1 +1,37 @@
-# carlinkpro
+# CarLinkPro
+
+Partial phone-side ICCOA library for Kotlin/JVM. No complete connection entry point yet.
+Do not deploy to vehicles.
+
+## Build and test
+
+Use Bash, Git, curl, GNU coreutils, Java 21 and Kotlin CLI 2.1.20 on Linux.
+Run `./build.sh` with loopback sockets enabled. It checks the extracted Git blob IDs,
+fetches and checks Maven Central artifacts, builds `build/carlinkpro.jar` and runs JUnit.
+Consumers need Kotlin stdlib, coroutines-core-jvm and org.json (provided by Android
+on device). See `dependencies` for versions. JUnit, Hamcrest, protobuf and
+coroutines-test are test dependencies. No application or projection bridge is required.
+
+## Provenance and scope
+
+Selected unmodified Kotlin files from [AionLink Open](https://github.com/codepdbh/aionlink-open/tree/0c999df253dad40d13691f2708908e1d79269dc2)
+by its contributors, GPL-3.0-or-later. See LICENSE and sources.lock for exact paths
+and Git blob IDs. Original namespaces and wire identity defaults remain. Review those
+defaults before use. No APK, vendor binary or vehicle credentials are supplied.
+Use only an authorized pairing PIN at runtime. Never log credentials.
+
+AionLink reports phone-side testing on a GAC AION. MiAuto and CarPlusPlus describe
+receiver implementations. Upstream reports do not establish interoperability of this subset.
+
+## Verification record
+
+- Source checkout passed git fsck. Kotlin 2.1.20 compiler ZIP matched the publisher's SHA-256.
+  Maven hashes pin first downloads. They do not establish publisher identity.
+- JVM components cover BLE bootstrap, USB mux, UCar framing, experimental authentication
+  and encryption, session state, Wi-Fi control sockets, WFD negotiation and UIBC touch.
+  TsRtpStreamer accepts encoded Annex B video and ADTS audio. It does not capture or encode.
+- The generic upstream adapter always returns Unsupported and is excluded. SessionCoordinator
+  needs an adapter. No integrated discovery-to-stream lifecycle or proven USB session yet.
+- Device interoperability, credential provisioning, reconnects, latency, sustained throughput,
+  soak stability and security review remain outstanding. Kotlin warns about ServerPort copy visibility.
+- 106 JVM tests passed with loopback enabled on Java 21, including synthetic peers.
