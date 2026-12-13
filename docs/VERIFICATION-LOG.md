@@ -19,6 +19,12 @@
 
 ## New execution records
 
+### QA-10 — Simulated USB transport, 2026-12-13 UTC
+
+- Initial candidate `4ad6cbef5c351f4dcc85a706ea4d1bf15293d38c`, [failed run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49137127297), job 151153364594: 13/13 mux cases passed; test assertion at QA10Usb.kt:44 checked release count before concurrent cleanup had completed. Corrected test awaits actual release completion with a bounded 3-second deadline, preserving exactly-once assertion; no engine patch.
+- Corrected candidate `705c6655b75a8cd24cf9c7c951144edba3ad6ad0`, [successful run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49138067019), job 151156337470: 13/13 split/coalesced mux cases, 15/15 real USB route EOF/truncation/invalid-service and fresh-resource cases, blocked-read cancellation and exactly-once release passed. Android Robolectric competing accessories, permission isolation, denial, detach and reattach passed. Existing regression passed (129 JVM, 6 Android, 14 SDK); original guard and pinned artifact hashes passed. Conditional gates not run are not counted again.
+- No physical AOA, vehicle or radio verification. No runtime change or new release. QA-10 PASS, P02 1/4, total 10/42; next QA-11.
+
 ### QA-09 — Encryption verification, 2026-12-13 UTC
 
 - Candidate `6f6fd46f8ad6bcebe8b47a51475e747acec73cc5`; [successful Actions run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49135966470), job 151149678538. AES-GCM known-answer and RFC5869 HKDF vectors passed; 112/112 independent JCA and round-trip cases and 808 malformed/tampered/wrong-key rejections passed. Envelope codec alone does not track replay. Full existing regression passed (129 JVM, 6 Android, 14 SDK).
