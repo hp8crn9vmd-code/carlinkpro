@@ -174,3 +174,12 @@ profile. Use only a trusted link and mediate input delivery at the platform boun
    sustained memory and power, multi-touch coordinates and foreground recovery.
    Compare phone and head-unit logs after redaction. Run extended playback and
    repeated hot-plug cycles before making any production claim.
+
+### Fresh-clone verification
+
+On 2026-12-13 the clean build exposed a race in the upstream RTSP teardown
+assertion. The test now waits up to three seconds for the asynchronous status
+callback after reading the response. With that test fix the fresh checkout
+passed all 116 tests, 25 repetitions of the five WFD tests, Android binding
+compilation, both FFmpeg comparisons and another ten independent USB receiver
+sessions. No Android virtual device, physical phone or vehicle was used.

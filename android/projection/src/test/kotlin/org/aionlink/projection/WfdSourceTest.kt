@@ -16,9 +16,13 @@ class WfdSourceTest {
     @Test fun fullCapabilityExchangeReachesPlay() {
         val loopback = InetAddress.getLoopbackAddress()
         val played = CountDownLatch(1)
+        val tornDown = CountDownLatch(1)
         var play: WfdPlay? = null
         val stages = java.util.Collections.synchronizedList(mutableListOf<String>())
-        val source = WfdSource(loopback, port = 0, onStatus = { stages += it.stage }, onPlay = { play = it; played.countDown() })
+        val source = WfdSource(loopback, port = 0, onStatus = {
+            stages += it.stage
+            if (it.stage == "TEARDOWN") tornDown.countDown()
+        }, onPlay = { play = it; played.countDown() })
         source.start()
         Socket(loopback, source.boundPort).use { sink ->
             sink.soTimeout = 3000
@@ -62,6 +66,8 @@ class WfdSourceTest {
             send(sink, "TEARDOWN rtsp://127.0.0.1/wfd1.0/streamid=0 RTSP/1.0\r\nCSeq: 4\r\nSession: $session\r\n\r\n")
             assertEquals(200, source.read(input)!!.status)
         }
+        // The response precedes publication on the server thread.
+        assertTrue(tornDown.await(3, TimeUnit.SECONDS))
         source.close()
         assertEquals("synthetic", WfdFormats.safeExcerpt("synthetic"))
         assertTrue(stages.containsAll(listOf("LISTENING", "SINK_CONNECTED", "M2_OK", "M3_OK", "M4_OK", "M6_SETUP", "PLAYING", "TEARDOWN")))
