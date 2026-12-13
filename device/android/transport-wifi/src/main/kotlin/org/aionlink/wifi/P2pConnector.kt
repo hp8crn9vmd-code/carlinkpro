@@ -223,6 +223,34 @@ class P2pConnector(context: Context) {
     }
     private fun disarm() { timeout?.let(handler::removeCallbacks); timeout = null }
     /** Explicit user action, restricted to the selected, verified P2P group. */
+    /** Only expose a verified direct group or the network granted for this AP request. */
+    internal fun sessionRoute(apPeer: java.net.Inet4Address?): carlinkpro.Route? {
+        check(Looper.myLooper() == Looper.getMainLooper())
+        if (mutable.value.stage != NetworkStage.CONNECTED) return null
+        if (mutable.value.mode == NetworkMode.ACCESS_POINT) {
+            val network = apNetwork ?: return null
+            if (apPeer == null || apPeer.isLoopbackAddress) return null
+            return carlinkpro.Route(apPeer) { network.bindSocket(it) }
+        }
+        val endpoint = verifiedEndpoint ?: return null
+        val peer = endpoint.address as? java.net.Inet4Address ?: return null
+        val service = connectivity ?: return null
+        val matched = try {
+            @Suppress("DEPRECATION")
+            service.allNetworks.firstOrNull { service.getLinkProperties(it)?.interfaceName == endpoint.interfaceName }
+        } catch (_: SecurityException) { null }
+        val source = if (matched == null) try {
+            val addresses = NetworkInterface.getByName(endpoint.interfaceName)?.interfaceAddresses?.mapNotNull {
+                it.address?.let { address -> P2pSourceAddress.Candidate(address, it.networkPrefixLength.toInt()) }
+            } ?: emptyList()
+            P2pSourceAddress.select(endpoint.address, addresses)
+        } catch (_: java.net.SocketException) { null } catch (_: SecurityException) { null } else null
+        if (matched == null && source == null) return null
+        return carlinkpro.Route(peer) {
+            if (matched != null) matched.bindSocket(it) else it.bind(InetSocketAddress(source!!, 0))
+        }
+    }
+
     fun probeAuthChannel() {
         if (mutableProbe.value.busy || mutableExchange.value.busy) return
         authProbeCount++

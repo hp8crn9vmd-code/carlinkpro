@@ -55,4 +55,4 @@ f288702d2fa16d3cdf0035b15a9fcbc552cd88e7 LICENSE
 4fde2d7dfdf0cbaf0b18f35da63fe723f078da61 device/android/transport-bluetooth/src/main/kotlin/org/aionlink/bluetooth/GattInspector.kt
 08a10b06c52f657714082e333be49810c4926cc6 device/android/transport-usb/src/main/kotlin/org/aionlink/usb/UsbAccessoryClient.kt
 3371da9aa334706cfe1f64497c82eb316afe76ac device/android/transport-wifi/src/main/kotlin/org/aionlink/wifi/AccessPointRequest.kt
-e09398146fd21a77ebe4a639275c3c02d64d7afe device/android/transport-wifi/src/main/kotlin/org/aionlink/wifi/P2pConnector.kt
+6bebd49b5440c87b9abb70f4c50e98eaf41b54c9 device/android/transport-wifi/src/main/kotlin/org/aionlink/wifi/P2pConnector.kt

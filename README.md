@@ -40,7 +40,7 @@ receiver implementations. Upstream reports do not establish interoperability of 
 
 After the core build, run `./device.sh` to compile `build/device.jar` against
 Android 15 API classes (Robolectric android-all, compile only). Use both jars together.
-The device/ prefix is stripped when looking up upstream paths. The six device files
+The device/ prefix is stripped when looking up upstream paths. The six upstream device files
 passed blob verification and compilation only. They provide Bluetooth discovery,
 GATT inspection and BLE bootstrap, Wi-Fi Direct and access point requests, and an
 experimental USB accessory client. Consumers supply Android Context, platform
@@ -104,3 +104,29 @@ Verified the C receiver independently authenticated the synthetic peer, reached
 RTSP PLAY, and parsed RTP, TS tables, H.264 PES and ADTS framing. Its deliberate
 exit simulates detach. The fixture uses synthetic payloads and a test-only PIN.
 It does not verify decoding, physical AOA transfers or certification.
+
+## Android entry points (compiled against Android 15, 2026-12-13)
+
+* **Wired** — obtain Android USB permission for the selected accessory, then
+  pass `{ openAccessory(manager, accessory) }` as the engine route factory.
+  It checks the observed ICCOA identity and permission before opening the
+  descriptor. Do not run the legacy observation client on the same descriptor.
+* **Wireless** — use BluetoothDiscovery.start and observedBleDevice for a
+  selected receiver. Create WirelessLink with that BluetoothDevice and supply
+  a fresh authorized BLE bootstrap grant when requested on the main thread.
+  Pass `link::route` to PhoneEngine on a worker thread. Supply another fresh
+  copy of the same authorized pairing data for AUTH. The BLE id must contain
+  six ASCII alphanumeric characters. The upstream JSON API uses immutable
+  strings which cannot be explicitly wiped. Do not log them or save them.
+  Use OS permissions for Bluetooth scan/connect, nearby Wi-Fi or location as
+  required by the Android version, Wi-Fi/network state, network changes and
+  Internet sockets. Anonymized P2P metadata requires explicit consent.
+* The updated P2pConnector exports only the verified group owner on a selected
+  interface or an explicitly provided accessPointPeer on the granted AP network.
+  The factory reuses an available connection or repeats bootstrap after loss.
+  Close both the engine and link when leaving, including during network setup.
+  Android permission dialogs and peer selection remain under caller control.
+
+The Android artifact was compiled and inspected, without running Android system
+services. Validate BLE, permission denial, network switches, USB detach/reattach,
+descriptor cancellation, and radio loss on the target phone and a parked receiver.
