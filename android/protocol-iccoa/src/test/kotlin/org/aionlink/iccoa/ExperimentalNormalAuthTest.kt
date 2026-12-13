@@ -19,7 +19,7 @@ class ExperimentalNormalAuthTest {
         }
         return part(key.w.affineX) + part(key.w.affineY)
     }
-    private fun peer(req: ExperimentalAuthWire.Request, wrongPin: Boolean = false, corruptSignature: Boolean = false): ExperimentalAuthWire.Response {
+    internal fun peer(req: ExperimentalAuthWire.Request, wrongPin: Boolean = false, corruptSignature: Boolean = false): ExperimentalAuthWire.Response {
         val generator = KeyPairGenerator.getInstance("EC").apply { initialize(ECGenParameterSpec("secp256r1")) }
         val auth = generator.generateKeyPair(); val agreement = generator.generateKeyPair()
         val authBytes = point(auth.public as ECPublicKey); val agreementBytes = point(agreement.public as ECPublicKey)

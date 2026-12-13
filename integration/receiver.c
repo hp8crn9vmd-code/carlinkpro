@@ -20,14 +20,16 @@ static bool live(void *ctx) { return true; }
 static void stop(void *ctx) {}
 static int reset(void *ctx) { return 0; }
 
-int main(void) {
+int main(int argc, char **argv) {
+    if (argc != 2) return 2;
+    bool quick = strcmp(argv[1], "RESUME_USB") == 0;
     iccoa_log_init(NULL, 99, false);
     iccoa_config_t cfg;
     iccoa_config_init_defaults(&cfg);
     strcpy(cfg.persist_dir, ".");
     iccoa_crypto_ctx_t crypto;
     if (iccoa_crypto_init(&crypto, ".") || iccoa_crypto_load_or_create_identity(&crypto, &cfg)) return 4;
-    strcpy(cfg.usb_pin, "TESTONLY");
+    strcpy(cfg.usb_pin, quick ? "UNUSED00" : "TESTONLY");
     iccoa_transport_ops_t ops = {.read_bulk=rx, .write_bulk=tx, .is_connected=live,
                                  .close_session=stop, .reset_device=reset};
     iccoa_transport_t tr = {&ops, &cfg};
@@ -39,6 +41,7 @@ int main(void) {
         iccoa_session_tick(session, iccoa_monotonic_ms());
         iccoa_session_stats_t st = {0};
         iccoa_session_get_stats(session, &st);
+        if (st.auth_confirmed && st.was_quick_reconnect != quick) return 7;
         if (st.auth_confirmed && st.rtsp_playing && st.mpegts.rtp_packets > 0 &&
             st.mpegts.pat_parsed && st.mpegts.pmt_parsed && st.mpegts.video_pes_packets &&
             st.mpegts.audio_adts_frames >= 4 && !st.mpegts.rtp_bad_packets && !st.mpegts.ts_sync_drops) return 0;

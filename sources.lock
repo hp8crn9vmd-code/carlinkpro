@@ -15,8 +15,8 @@ a61dc7bc783dfb9cc2fd870a8a4a448eb2d4f76b android/projection/src/test/kotlin/org/
 1f6e604ee76b0caec22fd38dd91aa123c43dd461 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/BleBootstrap.kt
 3723f6735876185d07f687d4d8d1bb570f99d809 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/BootstrapDelivery.kt
 243160f8c4f8ae1fd78f990e20e5c64db604a713 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/ExperimentalAuthCrypto.kt
-ce6ad8c527346ee7ed54364b9fbc14fa4ecbb053 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/ExperimentalAuthWire.kt
-7eebd97b9fba8c01e62749d745e5c21b272042cf android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/ExperimentalNormalAuth.kt
+916f6fa5a92bc38721e6bb0845035be3fe6ee0f0 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/ExperimentalAuthWire.kt
+a61e06acb908edef27062a5ae8f0c592a22a9c65 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/ExperimentalNormalAuth.kt
 e6b850d0fe1d6311813228d85c8ab9f80cdffcd3 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/GattInspection.kt
 4eb96c2478903f03c8b3ad1c4ec3c53258714fbf android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/NormalLinkReadiness.kt
 3aca29399dbd61636f7db4950c7c349f646d3ade android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/PlatformP2pAddress.kt
@@ -27,7 +27,7 @@ e6b850d0fe1d6311813228d85c8ab9f80cdffcd3 android/protocol-iccoa/src/main/kotlin/
 b88517ef8b6a8c9d8d37268f7e81b0bcd4659434 android/protocol-iccoa/src/test/kotlin/org/aionlink/iccoa/BootstrapDeliveryTest.kt
 b56835872cab0f811124025d0083e522abb6a8f8 android/protocol-iccoa/src/test/kotlin/org/aionlink/iccoa/ExperimentalAuthCryptoTest.kt
 2cd987a11872462b89f31504f2395b221260f3ad android/protocol-iccoa/src/test/kotlin/org/aionlink/iccoa/ExperimentalAuthWireTest.kt
-536de6fca24356114713e495413ea640926d7608 android/protocol-iccoa/src/test/kotlin/org/aionlink/iccoa/ExperimentalNormalAuthTest.kt
+92b4d8556a68a6d08d13440a5429307e1905ab01 android/protocol-iccoa/src/test/kotlin/org/aionlink/iccoa/ExperimentalNormalAuthTest.kt
 0d0da174d5308ac5b25e0a21183bf0b4c7b62c78 android/protocol-iccoa/src/test/kotlin/org/aionlink/iccoa/GattEvidenceTest.kt
 9ea6ff53995a4ad1108a475200a7546d5196be03 android/protocol-iccoa/src/test/kotlin/org/aionlink/iccoa/NetworkModeTest.kt
 b7a53729eb093d69821c16f1b7cd48678783a09f android/protocol-iccoa/src/test/kotlin/org/aionlink/iccoa/NetworkPortIndependenceTest.kt
@@ -41,7 +41,7 @@ e394be86afba775416195e958ad88a228f1465e0 android/transport-bluetooth/src/test/ko
 c83d0b85f673226c45aab38c4085597f07ccbb75 android/transport-usb/src/main/kotlin/org/aionlink/usb/UsbStatus.kt
 feec75f7483d4455390b60dd779d6aa527dfbf94 android/transport-wifi/src/main/kotlin/org/aionlink/wifi/CarAppMessages.kt
 c1570055a1d8c1e8a74cc02205d9a0a1894b80ef android/transport-wifi/src/main/kotlin/org/aionlink/wifi/CarConfigSummary.kt
-96eeabd9846168d803f651fd70c9c45e98647d37 android/transport-wifi/src/main/kotlin/org/aionlink/wifi/ExperimentalAuthExchange.kt
+cc1869f4e9c8ccf43d88fa8ce9828dfdee2121b7 android/transport-wifi/src/main/kotlin/org/aionlink/wifi/ExperimentalAuthExchange.kt
 4d44b9dab78d03304a8fa34168d92566d41f1afe android/transport-wifi/src/main/kotlin/org/aionlink/wifi/OneShotTcpProbe.kt
 e8cc7fc774b8f6b4f4d64843fda90d3e65e0ae84 android/transport-wifi/src/main/kotlin/org/aionlink/wifi/P2pSourceAddress.kt
 44623d258a3cc6ea2ac1d7971b815cf97ee38ebf android/transport-wifi/src/main/kotlin/org/aionlink/wifi/SessionControlServer.kt

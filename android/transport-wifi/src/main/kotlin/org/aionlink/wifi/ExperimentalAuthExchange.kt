@@ -19,12 +19,15 @@ object ExperimentalAuthExchange {
     fun run(socket: Socket, host: InetAddress, port: Int, pin: ByteArray, clientId: ByteArray,
             model: String, onAuthenticated: (Inet4Address, ByteArray) -> Unit = { _, key -> key.fill(0) },
             confirmed: () -> Unit = {},
+            attemptFactory: () -> ExperimentalNormalAuth = {
+                ExperimentalNormalAuth(pin, clientId, model, ExperimentalAuthWire.CLIENT_WORK_MODES)
+            },
             bind: (Socket) -> Unit): String {
         var frame: ByteArray? = null
         var reply: ByteArray? = null
         var confirm: ByteArray? = null
         try {
-            ExperimentalNormalAuth(pin, clientId, model, ExperimentalAuthWire.CLIENT_WORK_MODES).use { attempt ->
+            attemptFactory().use { attempt ->
                 val request = attempt.request()
                 val sequence = ExperimentalAuthWire.FIRST_SEQUENCE
                 try { frame = ExperimentalAuthWire.requestFrame(request, sequence, System.currentTimeMillis() / 1000) }

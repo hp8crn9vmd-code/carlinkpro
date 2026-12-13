@@ -159,15 +159,22 @@ class UsbRoute(input: InputStream, private val output: OutputStream,
                               sent: () -> Unit): End? {
         try {
             ready.get(5, TimeUnit.SECONDS)
-            ExperimentalNormalAuth(grant.pin, grant.clientId, grant.model, ExperimentalAuthWire.CLIENT_WORK_MODES, usb = true).use { auth ->
+            grant.auth(true).use { auth ->
                 val seq = ExperimentalAuthWire.FIRST_SEQUENCE
                 val request = auth.request()
                 try {
                     send(authChannel, ExperimentalAuthWire.requestFrame(request, seq, System.currentTimeMillis() / 1000))
                 } finally { request.proof.fill(0); request.nonce.fill(0); request.clientId.fill(0) }
                 val reply = response.get(5, TimeUnit.SECONDS)
-                val check = try { auth.verify(ExperimentalAuthWire.responseFrame(reply, seq)) }
-                            finally { reply.fill(0) }
+                val responseFrame = try { ExperimentalAuthWire.responseFrame(reply, seq) }
+                                    finally { reply.fill(0) }
+                if (grant.binding?.mode == Authorization.RESUME_USB) {
+                    when (responseFrame.result) {
+                        1 -> return End.PAIR_AGAIN_REQUIRED
+                        2 -> return End.APPROVAL_REQUIRED
+                    }
+                }
+                val check = auth.verify(responseFrame)
                 if (check != PeerCheck.VERIFIED_PROOF_AND_SIGNATURE) return End.REJECTED
                 listen(peer, auth.sessionKeyCopy())
                 val sealed = auth.confirmCipher(peer.hostAddress!!)

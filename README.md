@@ -34,7 +34,7 @@ receiver implementations. Upstream reports do not establish interoperability of 
   needs an adapter. PhoneEngine orchestrates the components directly. USB is emulator-tested only.
 - Device interoperability, on-device credential provisioning, radio reconnects, latency, sustained throughput,
   soak stability and security review remain outstanding. Kotlin warns about ServerPort copy visibility.
-- 117 JVM tests passed with loopback enabled on Java 21, including synthetic peers.
+- 122 JVM tests passed with loopback enabled on Java 21, including synthetic peers.
 
 ## Optional Android transports
 
@@ -61,7 +61,7 @@ Run `PhoneEngine` once on a worker thread. Supply a fresh Route for the selected
 receiver and an authorization callback returning a new Grant or null to decline.
 Route.bind must select the trusted network before connect on multi-network phones.
 Supply only a PIN authorized for this specific peer. Both arrays are consumed and
-zeroed. No credential store or bypass is included. Call close from another thread
+zeroed. For optional trust persistence see below. Call close from another thread
 to stop. Keep callbacks short. See engine/test/EngineTest.kt for runnable examples.
 
 Listeners bind before AuthConfirm. The integrated path checks the peer IP and
@@ -156,10 +156,9 @@ descriptor cancellation, and radio loss on the target phone and a parked receive
 
 The evidence comes from pinned public implementations and peer emulation.
 No authorized normative ICCOA specification or certification suite was available.
-Interoperability is established only for the tested profiles. Normal pairing
-is implemented. Recovery performs a fresh authorized exchange. Persistent
-trusted-device quick pairing, OEM provisioning, alternate USB profiles and
-other audio formats remain unsupported. UIBC can carry plaintext on the observed
+Interoperability is established only for the tested profiles. Trusted USB reconnect and IP pairing use fresh session keys. OEM-specific
+issuance services, wireless quick pairing and alternate USB profiles require
+corresponding vendor or protocol evidence. UIBC can carry plaintext on the observed
 profile. Use only a trusted link and mediate input delivery at the platform boundary.
 
 1. With authorized test phones and parked receivers, confirm accessory identity,
@@ -197,3 +196,43 @@ claim of playback on a physical sink.
 Wire reference is Android Wi-Fi Display in [frameworks/av](https://github.com/LineageOS/android_frameworks_av/tree/99885127c34ad960efbb6c585c27938f384e6d75/media/libstagefright/wifi-display/source),
 Converter.cpp and TSPacketizer.cpp (Apache 2.0). The Kotlin changes implement
 the observed format within the GPL packetizer. No Android code is linked.
+
+## Persistent pairing and OEM authorization (2026-12-13)
+
+Supply an app-private directory, a persistent AES-GCM key and an authorized
+`OemProvisioner`. Use the same stable receiver ID each time. Do not identify a
+receiver by its IP address. The provider must verify the user's authorization,
+supply an expiring Provision with its own persistent P-256 signing handle and
+client ID, or return null. No OEM service or vendor credentials ship here.
+
+```kotlin
+val devices = TrustedDevices(privateDirectory, recordEncryptionKey)
+val engine = PhoneEngine(routeFactory, { route ->
+    devices.authorize(selectedReceiverId, route, provisioner)
+}, onStream = ::startOutput)
+```
+
+* PAIR requires an authorized PIN. The peer public point is saved only after
+  proof, signature, confirmation, CONTROL and PLAY. Records use AES-GCM with
+  authenticated receiver, transport, signer and client bindings, file locking
+  and atomic replacement. Neither private keys nor PINs go into this store.
+* RESUME_USB requires a null PIN. The phone omits normal pairing fields and
+  verifies the receiver signature with the previously pinned key. Fresh
+  ephemeral keys and nonces derive each session key. PINNED_IP still requires
+  normal PIN proof and additionally checks the pinned receiver identity.
+* Denial, expiry, record integrity failure, PAIR_AGAIN_REQUIRED and
+  APPROVAL_REQUIRED never trigger silent enrollment. Stop the engine before
+  calling `devices.forget(id, transport)`. Remove the matching trust on the
+  receiver and revoke keys in the owning provider when appropriate. Local
+  deletion does not revoke remote credentials or prevent backups being restored.
+* The wire reference is the pinned receiver's tests/test_e2e_s26u.c quick
+  reconnect case and src/iccoa_crypto.c. Modified AionLink AUTH files retain
+  the original normal exchange. No wireless quick-pair format is assumed.
+
+`RUNS=50 ./interop.sh` now requires keytool and OpenSSL. It uses a temporary
+PKCS12 fixture, restarts the JVM and C receiver, changes the test receiver PIN
+and checks the receiver's quick-reconnect flag. All 50 timed trusted sessions
+passed after warmup. Median startup was 14.69 ms and p95 was 23.38 ms. JVM
+descriptors stayed at 18 with zero remaining session workers. Additional tests
+cover record tampering, key substitution, forged signatures, grant scope,
+denial and expiry. No production keys were used.

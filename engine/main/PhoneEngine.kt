@@ -11,6 +11,9 @@ import org.aionlink.wifi.*
 
 /** Transfers ownership of both arrays. Supply a fresh, explicitly authorized grant per attempt. */
 class Grant(val pin: ByteArray, val clientId: ByteArray, val model: String) : AutoCloseable {
+    internal var binding: Binding? = null
+    internal fun auth(usb: Boolean) = ExperimentalNormalAuth(pin, clientId, model,
+        ExperimentalAuthWire.CLIENT_WORK_MODES, usb, binding)
     override fun close() { pin.fill(0); clientId.fill(0) }
 }
 
@@ -23,7 +26,7 @@ open class Route(val peer: Inet4Address, val port: Int = 57209, val bind: (Socke
                                    sent: () -> Unit): End? {
         var confirmed = false
         val result = ExperimentalAuthExchange.run(socket, peer, port, grant.pin, grant.clientId, grant.model,
-            onAuthenticated = listen, confirmed = { confirmed = true; sent() }, bind = bind)
+            onAuthenticated = listen, attemptFactory = { grant.auth(false) }, confirmed = { confirmed = true; sent() }, bind = bind)
         return when {
             confirmed -> null
             result.startsWith("RESPONSE_") -> End.REJECTED
@@ -37,7 +40,7 @@ open class Route(val peer: Inet4Address, val port: Int = 57209, val bind: (Socke
     override fun close() {}
 }
 
-enum class End { CANCELLED, DENIED, REJECTED, INVALID, DISCONNECTED, LOST, TIMEOUT, LOCAL_ERROR }
+enum class End { CANCELLED, DENIED, REJECTED, PAIR_AGAIN_REQUIRED, APPROVAL_REQUIRED, INVALID, DISCONNECTED, LOST, TIMEOUT, LOCAL_ERROR }
 enum class Phase { CONNECTING, CONFIRMED_SENT, CONTROL, PLAYING }
 
 /** Encoded input only. Calls block on transport backpressure. Discard after the session ends. */
@@ -86,7 +89,8 @@ class PhoneEngine(
             val result = try {
                 if (cancelled.count == 0L) return End.CANCELLED
                 attempt.connect()
-            } catch (_: IOException) { End.LOST }
+            } catch (_: SecurityException) { End.DENIED }
+            catch (_: IOException) { End.LOST }
             catch (_: InterruptedException) { Thread.currentThread().interrupt(); return End.CANCELLED }
             catch (_: Exception) { End.LOCAL_ERROR }
             finally { attempt.close(); current = null }
@@ -102,6 +106,7 @@ class PhoneEngine(
         private val auth = Socket()
         private val resources = ArrayDeque<AutoCloseable>()
         private val playing = CountDownLatch(1)
+        private var binding: Binding? = null
         private var confirmed = false
         private var control = false
         private var pending: Stream? = null
@@ -132,6 +137,8 @@ class PhoneEngine(
             onPhase(Phase.CONNECTING)
             link = own(route())
             val result = (authorize(link) ?: return End.DENIED).use { grant ->
+                binding = grant.binding
+                if (binding?.claim(link, grant.clientId) == false) return End.DENIED
                 link.prepare { finish(End.LOST) }
                 if (end.isDone) return end.get()
                 link.authenticate(auth, grant, { local, key ->
@@ -153,6 +160,7 @@ class PhoneEngine(
                 if (!confirmed || !control || published) return
                 if (!announced) { announced = true; onPhase(Phase.CONTROL) }
                 val output = pending ?: return
+                binding?.accept()
                 published = true
                 playing.countDown()
                 onPhase(Phase.PLAYING)

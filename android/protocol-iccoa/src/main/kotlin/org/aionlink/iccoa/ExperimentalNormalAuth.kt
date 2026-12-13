@@ -14,7 +14,11 @@ enum class PeerCheck { VERIFIED_PROOF_AND_SIGNATURE, BAD_VERSION_OR_RESULT, MISS
 
 /** Single-use candidate for the normal key-negotiation stage. A verified response yields a session key
  * used only for the observed AuthConfirm; acceptance by the receiver is not implied. */
-class ExperimentalNormalAuth(pinInput: ByteArray, clientId: ByteArray, model: String, workModes: Int, private val usb: Boolean = false) : AutoCloseable {
+class ExperimentalNormalAuth internal constructor(pinInput: ByteArray, clientId: ByteArray, model: String, workModes: Int, private val usb: Boolean,
+    private val binding: carlinkpro.Binding?) : AutoCloseable {
+    constructor(pinInput: ByteArray, clientId: ByteArray, model: String, workModes: Int, usb: Boolean = false)
+        : this(pinInput, clientId, model, workModes, usb, null)
+    private val resume = binding?.mode == carlinkpro.Authorization.RESUME_USB
     private var pin: ByteArray? = null
     private var authPair: KeyPair? = null
     private var agreementPair: KeyPair? = null
@@ -25,10 +29,11 @@ class ExperimentalNormalAuth(pinInput: ByteArray, clientId: ByteArray, model: St
     private var issued = false
     private var sessionKey: ByteArray? = null
     init {
-        require((pinInput.size == 6 && pinInput.all { it in 48..57 }) || (usb && ExperimentalAuthCrypto.usbPin(pinInput)))
+        if (resume) require(usb && pinInput.isEmpty() && binding?.expected?.size == 64)
+        else require((pinInput.size == 6 && pinInput.all { it in 48..57 }) || (usb && ExperimentalAuthCrypto.usbPin(pinInput)))
         require(id.size in 1..64 && phoneModel.toByteArray(Charsets.UTF_8).size in 1..64 && modes >= 0)
         val generator = KeyPairGenerator.getInstance("EC").apply { initialize(ECGenParameterSpec("secp256r1")) }
-        authPair = generator.generateKeyPair()
+        authPair = binding?.identity ?: generator.generateKeyPair()
         agreementPair = generator.generateKeyPair()
         SecureRandom().nextBytes(nonce)
         pin = pinInput.copyOf()
@@ -44,8 +49,17 @@ class ExperimentalNormalAuth(pinInput: ByteArray, clientId: ByteArray, model: St
             val signer = Signature.getInstance("SHA256withECDSA")
             signer.initSign(auth.private)
             signer.update(agreementPublic); signer.update(nonce)
-            return ExperimentalAuthWire.Request(1793, authPublic, ExperimentalAuthCrypto.pinProof(authPublic, nonce, pin!!),
-                agreementPublic, signer.sign(), nonce.copyOf(), id.copyOf(), phoneModel, true, modes, "AionLink Open")
+            val signature = signer.sign()
+            if (binding != null) {
+                val verifier = Signature.getInstance("SHA256withECDSA")
+                verifier.initVerify(auth.public)
+                verifier.update(agreementPublic)
+                verifier.update(nonce)
+                check(verifier.verify(signature) && binding.valid())
+            }
+            val proof = if (resume) ByteArray(0) else ExperimentalAuthCrypto.pinProof(authPublic, nonce, pin!!)
+            return ExperimentalAuthWire.Request(1793, if (resume) ByteArray(0) else authPublic, proof,
+                agreementPublic, signature, nonce.copyOf(), id.copyOf(), phoneModel, !resume, modes, "AionLink Open", resume)
         } catch (error: Exception) { close(); throw error }
     }
 
@@ -56,21 +70,26 @@ class ExperimentalNormalAuth(pinInput: ByteArray, clientId: ByteArray, model: St
             // The USB receiver may select v1.5 normal cast. All cryptographic checks below remain mandatory.
             val usb15 = usb && response.version == 1281 && response.workModes == 1
             if ((!usb15 && response.version != 1793) || (response.result ?: 0) != 0) return PeerCheck.BAD_VERSION_OR_RESULT
-            val peerAuth = response.authPoint ?: return PeerCheck.MISSING_OR_INVALID_FIELDS
-            val peerProof = response.proof ?: return PeerCheck.MISSING_OR_INVALID_FIELDS
+            val peerAuth = if (resume) {
+                if (response.authPoint != null || response.proof != null) return PeerCheck.MISSING_OR_INVALID_FIELDS
+                checkNotNull(binding?.expected)
+            } else response.authPoint ?: return PeerCheck.MISSING_OR_INVALID_FIELDS
+            binding?.expected?.let { if (!MessageDigest.isEqual(it, peerAuth)) return PeerCheck.BAD_PROOF }
             val peerAgreement = response.agreementPoint ?: return PeerCheck.MISSING_OR_INVALID_FIELDS
             val peerSignature = response.agreementSignature ?: return PeerCheck.MISSING_OR_INVALID_FIELDS
             val peerNonce = response.nonce ?: return PeerCheck.MISSING_OR_INVALID_FIELDS
-            if (peerAuth.size != 64 || peerAgreement.size != 64 || peerNonce.size != 32 || peerProof.size != 32 || peerSignature.size !in 8..80)
+            if (peerAuth.size != 64 || peerAgreement.size != 64 || peerNonce.size != 32 || peerSignature.size !in 8..80)
                 return PeerCheck.MISSING_OR_INVALID_FIELDS
             val localAuth = encode(authPair!!.public as ECPublicKey)
             val localAgreement = encode(agreementPair!!.public as ECPublicKey)
-            if (!ExperimentalAuthCrypto.verifyPeerProof(peerAuth, localAuth, peerNonce, nonce, pin!!, peerProof)) return PeerCheck.BAD_PROOF
+            if (!resume && !ExperimentalAuthCrypto.verifyPeerProof(peerAuth, localAuth, peerNonce, nonce, pin!!,
+                    response.proof ?: return PeerCheck.MISSING_OR_INVALID_FIELDS)) return PeerCheck.BAD_PROOF
             val authPublic = try { ExperimentalAuthCrypto.decodePublicPoint(peerAuth) } catch (_: Exception) { return PeerCheck.MISSING_OR_INVALID_FIELDS }
             try { ExperimentalAuthCrypto.decodePublicPoint(peerAgreement) } catch (_: Exception) { return PeerCheck.MISSING_OR_INVALID_FIELDS }
             if (!ExperimentalAuthCrypto.verifyPeerAgreementSignature(authPublic, peerAgreement, localAgreement, peerNonce, nonce, peerSignature))
                 return PeerCheck.BAD_SIGNATURE
             sessionKey = deriveSessionKey(peerAgreement, peerNonce)
+            binding?.verified(peerAuth)
             return PeerCheck.VERIFIED_PROOF_AND_SIGNATURE
         } finally { wipeNegotiation() }
     }

@@ -20,4 +20,13 @@ gcc -D_GNU_SOURCE -DMBEDTLS_CONFIG_FILE='"mbedtls_config_qnx.h"' -Ithird_party/m
 sha256sum -c dependencies.sha256
 cp=build/carlinkpro.jar:$(cut -c67- dependencies.sha256 | paste -sd:)
 kotlinc integration/Receiver.kt -cp "$cp" -d build/receiver.jar
-timeout 180 kotlin -cp "build/receiver.jar:$cp" ReceiverKt "$tmp/receiver" "${RUNS:-1}"
+mkdir "$tmp/state"
+export FIXTURE_PASSWORD
+FIXTURE_PASSWORD=$(openssl rand -hex 24)
+params=(-keystore "$tmp/state/fixture.p12" -storetype PKCS12 -storepass:env FIXTURE_PASSWORD)
+keytool -genkeypair -alias phone -keyalg EC -groupname secp256r1 -dname CN=EphemeralTest "${params[@]}"
+keytool -genseckey -alias record -keyalg AES -keysize 256 "${params[@]}"
+# Restart the entire JVM and receiver. The second invocation never supplies a pairing PIN.
+for mode in enroll resume; do
+    timeout 180 kotlin -cp "build/receiver.jar:$cp" ReceiverKt "$tmp/receiver" "${RUNS:-1}" "$tmp/state" "$mode"
+done
