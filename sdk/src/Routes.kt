@@ -38,6 +38,10 @@ class Routes(private val authorize: (Route) -> Grant?, private val options: Sess
         link.route()
     }
 
+    fun wireless(context: Context, target: WirelessTarget, accessPointPeer: Inet4Address? = null,
+                 consentToAnonymized: Boolean = false, bootstrap: () -> Grant?) =
+        wireless(context, target.device, accessPointPeer, consentToAnonymized, bootstrap)
+
     /** A known receiver on an already approved network. */
     fun wireless(peer: Inet4Address, bind: (java.net.Socket) -> Unit = {}) =
         endpoint(Mode.WIRELESS) { Route(peer, bind = bind) }
