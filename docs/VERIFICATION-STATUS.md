@@ -4,17 +4,17 @@
 
 ## Checkpoint
 
-- Current reviewed source: `cf5f08ac3722f4538c25ca066c99856b5e84ede9`; pinned original: `597c760716a746c8a21e1068feed6c5d19371835` (107 files).
+- Current reviewed source: `fe9f170f035c7403393c5893c2986b70f5861c8f`; pinned original: `597c760716a746c8a21e1068feed6c5d19371835` (107 files).
 - Existing evidence: Pre-merge verification passed: 129 JVM, 6 Android, 14 SDK; baseline engine/device JAR and AAR hashes match; decoded audio/video matches. Subsequent [main rerun](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49124856417) passed.
 - [Pre-merge run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123017524) | [Main run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123565601)
 - ICCOA: use pinned independent C receiver and native IP/BLE simulations; AAC/PCM negotiated; disposable trust fixtures only. No public release existed at last review.
-- New roadmap acceptance: **1/38 software, 0/4 physical; 1/42 total**. QA-03 infrastructure mitigation has passed the initial regression run; full group acceptance remains pending. QA-01 passed; next: P00 / QA-02, then remaining QA-03 checks.
+- New roadmap acceptance: **2/38 software, 0/4 physical; 2/42 total**. QA-03 infrastructure mitigation has passed the initial regression run; full group acceptance remains pending. QA-01 and QA-02 passed; next: remaining QA-03 checks.
 
 ## Phase dashboard
 
 | Phase | Status | Passed / planned |
 |---|---|---|
-| P00 Baseline and scope | IN_PROGRESS | 1/4 |
+| P00 Baseline and scope | IN_PROGRESS | 2/4 |
 | P01 Protocol and trust | NOT_RUN | 0/5 |
 | P02 Transport and discovery | NOT_RUN | 0/4 |
 | P03 Media, display and input | NOT_RUN | 0/9 |
@@ -29,7 +29,7 @@ Status values: NOT_RUN, IN_PROGRESS, PASS, FAIL, BLOCKED, N/A (approved only). U
 | ID | Phase | Group | Status | Evidence / defect |
 |---|---|---|---|---|
 | QA-01 | P00 | Original integrity | PASS | [Main guard step](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49126060269/job/151117969193); complete recursive Git tree comparison; see evidence log. |
-| QA-02 | P00 | Reproducible build | NOT_RUN | — |
+| QA-02 | P00 | Reproducible build | PASS | [3/3 independent builds and full regression](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49126400989) |
 | QA-03 | P00 | Dependency verification | IN_PROGRESS | [Initial mitigation passed](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49125544397); warm cache restore and controlled HTTP 429 retry verification pending. |
 | QA-04 | P00 | Artifact integrity | NOT_RUN | — |
 | QA-05 | P01 | Protocol encoding | NOT_RUN | — |

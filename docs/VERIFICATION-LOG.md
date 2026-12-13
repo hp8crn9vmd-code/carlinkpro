@@ -19,6 +19,12 @@
 
 ## New execution records
 
+### QA-02 — Reproducible build, 2026-12-13 UTC
+
+- Candidate `fe9f170f035c7403393c5893c2986b70f5861c8f`, [completed Actions run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49126400989), job 151119057384. Three independent Git archives, first cold dependency cache, second and third isolated copies of verified dependencies. JDK 21, Kotlin CLI 2.1.20, API 35 r02. Command: bash tests/qa02-reproducible-build.sh.
+- All three runs emitted identical digests: engine JAR 16adff47742079d76e45087fc9e5b5f95ea622b755581b372ba8f4174c4ee973; device JAR d24d27ff90fc2882a506afc259a622730857c30e4e12463cdc5a5558b524ddfd; SDK AAR a7506d4a9e2ac29796eee73f765de22d502dce8ca3291b86be9828095b119a88. Original raw-file hash manifests unchanged, 107/107, no runtime changes. Full regression passed: 129 JVM (reference and candidate), 6 Android, 14 SDK, decoded audio and video matched; six cache safeguards passed in the same workflow.
+- QA-02 PASS. QA-03 warm Actions cache restore not established by this run (cache miss); controlled HTTP 429 retry test remains pending. QA-03 remains IN_PROGRESS. No publication or physical vehicle validation.
+
 ### QA-01 — Original integrity, 2026-12-13 UTC
 
 - Reviewed main commit: `cf5f08ac3722f4538c25ca066c99856b5e84ede9`; immutable original baseline: `597c760716a746c8a21e1068feed6c5d19371835`; pre-roadmap tree: `169eed5befbc5c51f6d3b2ad85b20eb1f6cb4257`; roadmap publication checkpoint: `20ce14a044b0366d8c904f782085c3b1e299fe2e`.
