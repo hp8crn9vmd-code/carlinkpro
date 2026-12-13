@@ -19,6 +19,12 @@
 
 ## New execution records
 
+### QA-04 — Artifact integrity, completed 2026-12-13 UTC
+
+- Candidate `6c3d2b7347e681cab1dbb8a800cc5c9fef3edd8b`; [completed Actions run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49128452910), job 151125638928. Existing SDK regression and staging succeeded, followed by independent clean build and adapter compilation. Archive layout, CRC, manifest, class/resource payloads, Kotlin metadata, duplicate detection and rebuilt/staged AAR equality checks passed.
+- Exact stage allowlist, license/provenance file equality, complete SHA-256 coverage and focused credential-marker checks passed. Historical ZIP/Patch not applicable because CarLinkPro has no such existing export; no additional acceptance credit assigned for that subcheck.
+- QA-04 PASS; P00 4/4. No comprehensive secret or legal certification claimed. No new release published. QA-02 repeated-build and manual upload steps skipped by design, not new passes. Next: P01 / QA-05.
+
 ### QA-03 — Dependency verification, completed 2026-12-13 UTC
 
 - Candidate `1c641a0a5893d9525e56fbc46b4e3844ccd3cd30`, [completed Actions run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49127679081), job 151123176206. Ubuntu 24.04, existing pinned toolchain and unchanged dependency locks. Warm Actions cache restored successfully and SHA-256/offline completeness checks passed. Prior QA-02 cold-cache build evidence remains applicable.
