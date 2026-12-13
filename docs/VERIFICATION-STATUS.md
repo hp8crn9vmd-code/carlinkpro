@@ -4,18 +4,18 @@
 
 ## Checkpoint
 
-- Current reviewed source: `faa966aaecc420336d4b97e13b0deb3ef172c598`; pinned original: `597c760716a746c8a21e1068feed6c5d19371835` (107 files).
+- Current reviewed source: `6f6fd46f8ad6bcebe8b47a51475e747acec73cc5`; pinned original: `597c760716a746c8a21e1068feed6c5d19371835` (107 files).
 - Existing evidence: Pre-merge verification passed: 129 JVM, 6 Android, 14 SDK; baseline engine/device JAR and AAR hashes match; decoded audio/video matches. Subsequent [main rerun](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49124856417) passed.
 - [Pre-merge run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123017524) | [Main run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123565601)
 - ICCOA: use pinned independent C receiver and native IP/BLE simulations; AAC/PCM negotiated; disposable trust fixtures only. No public release existed at last review.
-- New roadmap acceptance: **8/38 software, 0/4 physical; 8/42 total**. P00 completed; next: P01 / QA-09.
+- New roadmap acceptance: **9/38 software, 0/4 physical; 9/42 total**. P00 and P01 completed at synthetic software scope. Next: P02 / QA-10.
 
 ## Phase dashboard
 
 | Phase | Status | Passed / planned |
 |---|---|---|
 | P00 Baseline and scope | PASS | 4/4 |
-| P01 Protocol and trust | IN_PROGRESS | 4/5 |
+| P01 Protocol and trust | PASS | 5/5 |
 | P02 Transport and discovery | NOT_RUN | 0/4 |
 | P03 Media, display and input | NOT_RUN | 0/9 |
 | P04 Recovery and performance | NOT_RUN | 0/8 |
@@ -36,7 +36,7 @@ Status values: NOT_RUN, IN_PROGRESS, PASS, FAIL, BLOCKED, N/A (approved only). U
 | QA-06 | P01 | Protocol fuzzing | PASS | [100,000/100,000 seeded cases and full regression](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49129991676) |
 | QA-07 | P01 | Handshake matrix | PASS | [Four transport state matrices, eight synthetic version cases, loopback timeout and full regression](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49132141782) |
 | QA-08 | P01 | Authentication | PASS | [18 synthetic peer cases and full pairing-store regression](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49134809507); no OEM interoperability claim. |
-| QA-09 | P01 | Encryption | NOT_RUN | — |
+| QA-09 | P01 | Encryption | PASS | [112 round trips, 808 invalid-envelope rejections, AES-GCM/HKDF vectors](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49135966470); envelope alone does not prevent replay. |
 | QA-10 | P02 | USB transport | NOT_RUN | — |
 | QA-11 | P02 | USB debugging | NOT_RUN | — |
 | QA-12 | P02 | Wireless debugging | NOT_RUN | — |

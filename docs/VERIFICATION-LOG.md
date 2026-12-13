@@ -19,6 +19,11 @@
 
 ## New execution records
 
+### QA-09 — Encryption verification, 2026-12-13 UTC
+
+- Candidate `6f6fd46f8ad6bcebe8b47a51475e747acec73cc5`; [successful Actions run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49135966470), job 151149678538. AES-GCM known-answer and RFC5869 HKDF vectors passed; 112/112 independent JCA and round-trip cases and 808 malformed/tampered/wrong-key rejections passed. Envelope codec alone does not track replay. Full existing regression passed (129 JVM, 6 Android, 14 SDK).
+- No OEM credential operations, physical compatibility claims, runtime changes, artifact digest changes or new release. Conditional gates not run are not counted again. QA-09 PASS for documented algorithm behavior; P01 5/5; overall 9/42. Next independent gate QA-10.
+
 ### QA-08 — Synthetic authentication accepted, 2026-12-13 UTC
 
 - Candidate `faa966aaecc420336d4b97e13b0deb3ef172c598`; [completed Actions run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49134809507), job 151145992914. 18 synthetic peer proof, denial, malformed, tamper and replay cases passed; full existing engine regression (129 JVM), Android (6), SDK (14) and pairing-store tests passed. Existing pairing-store suite covers expiry, denial, identity substitution, transport binding, tampered records and single-use grants.
