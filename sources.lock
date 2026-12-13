@@ -50,3 +50,9 @@ e8cc7fc774b8f6b4f4d64843fda90d3e65e0ae84 android/transport-wifi/src/main/kotlin/
 ed174006c56c00dba58bf7081e4e079181420440 android/transport-wifi/src/test/kotlin/org/aionlink/wifi/P2pSourceAddressTest.kt
 6a3cf58d3fb76165d476e1f682d1c2de09897da4 android/transport-wifi/src/test/kotlin/org/aionlink/wifi/SessionControlServerTest.kt
 f288702d2fa16d3cdf0035b15a9fcbc552cd88e7 LICENSE
+206181e5b105d8fb572615e234d64b4911557f43 device/android/transport-bluetooth/src/main/kotlin/org/aionlink/bluetooth/BleNegotiator.kt
+473acd14520f78f0f45f13f28d020d5e9e468bef device/android/transport-bluetooth/src/main/kotlin/org/aionlink/bluetooth/BluetoothDiscovery.kt
+4fde2d7dfdf0cbaf0b18f35da63fe723f078da61 device/android/transport-bluetooth/src/main/kotlin/org/aionlink/bluetooth/GattInspector.kt
+08a10b06c52f657714082e333be49810c4926cc6 device/android/transport-usb/src/main/kotlin/org/aionlink/usb/UsbAccessoryClient.kt
+3371da9aa334706cfe1f64497c82eb316afe76ac device/android/transport-wifi/src/main/kotlin/org/aionlink/wifi/AccessPointRequest.kt
+e09398146fd21a77ebe4a639275c3c02d64d7afe device/android/transport-wifi/src/main/kotlin/org/aionlink/wifi/P2pConnector.kt

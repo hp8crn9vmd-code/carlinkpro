@@ -35,3 +35,13 @@ receiver implementations. Upstream reports do not establish interoperability of 
 - Device interoperability, credential provisioning, reconnects, latency, sustained throughput,
   soak stability and security review remain outstanding. Kotlin warns about ServerPort copy visibility.
 - 106 JVM tests passed with loopback enabled on Java 21, including synthetic peers.
+
+## Optional Android transports
+
+After the core build, run `./device.sh` to compile `build/device.jar` against
+Android 15 API classes (Robolectric android-all, compile only). Use both jars together.
+The device/ prefix is stripped when looking up upstream paths. The six device files
+passed blob verification and compilation only. They provide Bluetooth discovery,
+GATT inspection and BLE bootstrap, Wi-Fi Direct and access point requests, and an
+experimental USB accessory client. Consumers supply Android Context, platform
+permissions and lifecycle management. No connected-device or radio tests performed.
