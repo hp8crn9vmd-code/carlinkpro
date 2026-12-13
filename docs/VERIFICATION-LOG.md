@@ -19,6 +19,11 @@
 
 ## New execution records
 
+### QA-07 — Handshake matrix, completed 2026-12-13 UTC
+
+- Candidate `60c85bc6604d779ee9620052b05f768249c411f7`; [completed Actions run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49132141782), job 151137482097. Four transport state matrices passed; eight synthetic USB/IP version negotiation cases passed (1793, USB-only 1281, and rejected values); real loopback silent-peer engine timeout passed. Full existing SDK regression and original-file guard passed.
+- Local synthetic peers only, not physical vehicle or OEM interoperability evidence. QA-02, QA-04, QA-05, QA-06 and manual upload conditionally skipped in this run, not counted as new passes. Only additive tests/docs and CI wiring changed. QA-07 PASS; P01 3/5; total 7/42. Next QA-08.
+
 ### QA-06 — Protocol fuzzing, completed 2026-12-13 UTC
 
 - Candidate `49033cc008d8b103366b402680e3ef28a3cc457f`; [completed Actions run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49129991676), job 151130591617. Seed 20261213, attempted 100,000; passed 100,000; failed 0. Valid UCar, malformed UCar, USB mux, protobuf and UIBC each passed 20,000 cases. JVM heap cap and execution timeout enforced by harness. Full existing SDK regression and original-file guard passed.
