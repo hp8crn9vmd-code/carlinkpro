@@ -4,17 +4,17 @@
 
 ## Checkpoint
 
-- Current reviewed source: `169eed5befbc5c51f6d3b2ad85b20eb1f6cb4257`; pinned original: `597c760716a746c8a21e1068feed6c5d19371835` (107 files).
-- Existing evidence: Pre-merge verification passed: 129 JVM, 6 Android, 14 SDK; baseline engine/device JAR and AAR hashes match; decoded audio/video matches. Post-merge job still in progress at last query.
+- Current reviewed source: `c8853f0e2e3f8123422a3366b20a896c1cf0e2c6`; pinned original: `597c760716a746c8a21e1068feed6c5d19371835` (107 files).
+- Existing evidence: Pre-merge verification passed: 129 JVM, 6 Android, 14 SDK; baseline engine/device JAR and AAR hashes match; decoded audio/video matches. Subsequent [main rerun](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49124856417) passed.
 - [Pre-merge run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123017524) | [Main run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123565601)
 - ICCOA: use pinned independent C receiver and native IP/BLE simulations; AAC/PCM negotiated; disposable trust fixtures only. No public release existed at last review.
-- New roadmap acceptance: **0/38 software, 0/4 physical; 0/42 total**. Prior evidence is not discarded, but new broader gates are not yet assessed. Next: P00 / QA-01.
+- New roadmap acceptance: **0/38 software, 0/4 physical; 0/42 total**. QA-03 infrastructure mitigation has passed the initial regression run; full group acceptance remains pending. Next: P00 / QA-01, then QA-02 and remaining QA-03 checks.
 
 ## Phase dashboard
 
 | Phase | Status | Passed / planned |
 |---|---|---|
-| P00 Baseline and scope | NOT_RUN | 0/4 |
+| P00 Baseline and scope | IN_PROGRESS | 0/4 |
 | P01 Protocol and trust | NOT_RUN | 0/5 |
 | P02 Transport and discovery | NOT_RUN | 0/4 |
 | P03 Media, display and input | NOT_RUN | 0/9 |
@@ -30,7 +30,7 @@ Status values: NOT_RUN, IN_PROGRESS, PASS, FAIL, BLOCKED, N/A (approved only). U
 |---|---|---|---|---|
 | QA-01 | P00 | Original integrity | NOT_RUN | — |
 | QA-02 | P00 | Reproducible build | NOT_RUN | — |
-| QA-03 | P00 | Dependency verification | NOT_RUN | — |
+| QA-03 | P00 | Dependency verification | IN_PROGRESS | [Initial mitigation passed](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49125544397); warm cache restore and controlled HTTP 429 retry verification pending. |
 | QA-04 | P00 | Artifact integrity | NOT_RUN | — |
 | QA-05 | P01 | Protocol encoding | NOT_RUN | — |
 | QA-06 | P01 | Protocol fuzzing | NOT_RUN | — |

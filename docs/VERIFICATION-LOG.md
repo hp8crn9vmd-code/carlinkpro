@@ -19,7 +19,12 @@
 
 ## New execution records
 
-No new roadmap groups executed yet.
+### QA-03 — Initial infrastructure mitigation, 2026-12-13 UTC
+
+- Tested source: `c8853f0e2e3f8123422a3366b20a896c1cf0e2c6`; branch: standardize/qa03-dependency-resilience; [successful Actions run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49125544397). [Previous main run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49124856417) also passed after rerunning the HTTP 429 failure.
+- Ubuntu 24.04, existing JDK 21/Kotlin 2.1.20 toolchain. Six new cache unit checks passed; cold cache populated and verified using pinned SHA-256; offline dependency completeness check passed; cache save succeeded.
+- Existing regression results: 129 JVM (run twice for independent builds), 6 Android, 14 SDK; both JARs and AAR match; decoded video and audio match. Original guard passed for 107/107 baseline files. Candidate comparison: one CI workflow modified, three test/tool/docs files added; no runtime or original dependency changes.
+- Outcome: initial mitigation PASS; overall QA-03 IN_PROGRESS. A warm cache restore and controlled actual HTTP 429 retry test are not yet evidenced. Cache save on a feature branch does not establish cache reuse on main. No production or physical validation claimed.
 
 Append one record per attempt; preserve prior failures and exact results.
 
