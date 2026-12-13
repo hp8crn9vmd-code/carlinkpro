@@ -19,6 +19,11 @@
 
 ## New execution records
 
+### QA-05 — Protocol encoding, completed 2026-12-13 UTC
+
+- Candidate `1026545cc3ab6a5efc9cee48944120f7012bbc6d`; [completed Actions run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49129337734), job 151128467908. Synthetic golden UCar headers, CRC, proto3, unknown fields and USB mux passed. 90 concatenated round-trip cases passed. Full existing SDK regression and original-file guard passed.
+- Representative implemented wire paths only; no physical receiver or OEM interoperability claim. QA-02, QA-04 and manual artifact upload conditionally skipped, not counted as new passes. Only additive tests/docs and CI wiring changed; QA-05 PASS. Next QA-06.
+
 ### QA-04 — Artifact integrity, completed 2026-12-13 UTC
 
 - Candidate `6c3d2b7347e681cab1dbb8a800cc5c9fef3edd8b`; [completed Actions run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49128452910), job 151125638928. Existing SDK regression and staging succeeded, followed by independent clean build and adapter compilation. Archive layout, CRC, manifest, class/resource payloads, Kotlin metadata, duplicate detection and rebuilt/staged AAR equality checks passed.
