@@ -20,24 +20,31 @@ object WfdFormats {
     /** Subset of the public Wi-Fi Display CEA resolution table that AionLink can encode. */
     private val cea = mapOf(0 to Triple(640, 480, 60), 5 to Triple(1280, 720, 30), 6 to Triple(1280, 720, 60),
         7 to Triple(1920, 1080, 30))
-    private val preference = listOf(5, 6, 0)
+    enum class Preference(internal val order: List<Int>) {
+        DEFAULT(listOf(5, 6, 0)),
+        HIGH_FRAME_RATE(listOf(6, 5, 0)),
+        FULL_HD(listOf(7, 5, 6, 0))
+    }
 
     /** Returns null when the sink reports no parsable H.264 entry; CEA 640x480p60 is mandatory for sinks. */
-    fun chooseVideo(sinkValue: String?): WfdVideoMode? {
+    fun chooseVideo(sinkValue: String?, selection: Preference = Preference.DEFAULT): WfdVideoMode? {
         val value = sinkValue?.trim() ?: return null
         if (value.isEmpty() || value.equals("none", true)) return null
         val parts = value.split(Regex("\\s+"), limit = 3)
         if (parts.size < 3) return null
         val codecs = parts[2].split(",").map { it.trim().split(Regex("\\s+")) }.filter { it.size >= 5 }
-        for (index in preference) for (codec in codecs) {
+        for (index in selection.order) for (codec in codecs) {
             val profile = codec[0].toIntOrNull(16) ?: continue
             val level = codec[1].toIntOrNull(16) ?: continue
             val ceaMask = codec[2].toLongOrNull(16) ?: continue
-            if (ceaMask and (1L shl index) == 0L || profile == 0 || level == 0) continue
+            if (ceaMask and (1L shl index) == 0L || profile and 3 == 0 || level and 0x1f == 0) continue
             val (w, h, fps) = cea.getValue(index)
+            // CEA 1080p30 needs at least AVC level 4.0. 720p60 needs 3.2.
+            if (index == 7 && level and 0x1c == 0) continue
+            if (index == 6 && level and 0x1e == 0) continue
             // Prefer Constrained Baseline (bit 0) because it is what Android encoders support most widely.
             val chosenProfile = if (profile and 1 != 0) 1 else Integer.lowestOneBit(profile)
-            return WfdVideoMode(index, w, h, fps, chosenProfile, Integer.highestOneBit(level))
+            return WfdVideoMode(index, w, h, fps, chosenProfile, Integer.highestOneBit(level and 0x1f))
         }
         return null
     }

@@ -9,11 +9,27 @@ import org.aionlink.iccoa.*
 import org.aionlink.projection.*
 import org.aionlink.wifi.*
 
+enum class CastOffer(internal val mask: Int) {
+    DEFAULT(ExperimentalAuthWire.CLIENT_WORK_MODES),
+    NORMAL(1),
+    NORMAL_AND_MIRROR(ExperimentalAuthWire.OBSERVED_CLIENT_WORK_MODES)
+}
+
+data class SessionOptions(
+    val offer: CastOffer = CastOffer.DEFAULT,
+    val video: WfdFormats.Preference = WfdFormats.Preference.DEFAULT,
+    val authTimeoutMillis: Long = 15000,
+    val playTimeoutMillis: Long = 35000
+) {
+    init { require(authTimeoutMillis in 100..120000 && playTimeoutMillis in 100..120000) }
+}
+
 /** Transfers ownership of both arrays. Supply a fresh, explicitly authorized grant per attempt. */
 class Grant(val pin: ByteArray, val clientId: ByteArray, val model: String) : AutoCloseable {
+    internal var offer = CastOffer.DEFAULT
     internal var binding: Binding? = null
     internal fun auth(usb: Boolean) = ExperimentalNormalAuth(pin, clientId, model,
-        ExperimentalAuthWire.CLIENT_WORK_MODES, usb, binding)
+        offer.mask, usb, binding)
     override fun close() { pin.fill(0); clientId.fill(0) }
 }
 
@@ -68,6 +84,7 @@ class PhoneEngine(
     private val onPhase: (Phase) -> Unit = {},
     private val onTouch: (UibcEvent) -> Unit = {},
     private val onIdr: () -> Unit = {},
+    private val options: SessionOptions = SessionOptions(),
     private val onStream: (Stream) -> Unit
 ) : AutoCloseable {
     private val started = AtomicBoolean()
@@ -96,7 +113,12 @@ class PhoneEngine(
             finally { attempt.close(); current = null }
             if (cancelled.count == 0L) return End.CANCELLED
             if (index == retries || result !in setOf(End.TIMEOUT, End.LOST)) return result
-            if (cancelled.await(minOf(8000L, 250L shl index), TimeUnit.MILLISECONDS)) return End.CANCELLED
+            try {
+                if (cancelled.await(minOf(8000L, 250L shl index), TimeUnit.MILLISECONDS)) return End.CANCELLED
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+                return End.CANCELLED
+            }
         }
         error("unreachable")
     }
@@ -111,17 +133,19 @@ class PhoneEngine(
         private var control = false
         private var pending: Stream? = null
         @Volatile private var published = false
-        private lateinit var link: Route
+        @Volatile private lateinit var link: Route
 
         fun cancel() {
             finish(End.CANCELLED)
             if (::link.isInitialized && link is UsbRoute) link.close()
         }
-        fun finish(reason: End) {
+        fun finish(reason: End): Boolean {
             if (end.complete(reason)) {
                 playing.countDown()
                 runCatching { auth.close() }
+                return true
             }
+            return false
         }
         override fun close() {
             finish(End.CANCELLED)
@@ -137,17 +161,28 @@ class PhoneEngine(
             onPhase(Phase.CONNECTING)
             link = own(route())
             val result = (authorize(link) ?: return End.DENIED).use { grant ->
+                grant.offer = options.offer
                 binding = grant.binding
                 if (binding?.claim(link, grant.clientId) == false) return End.DENIED
-                link.prepare { finish(End.LOST) }
-                if (end.isDone) return end.get()
-                link.authenticate(auth, grant, { local, key ->
-                    try { listen(local, key) } finally { key.fill(0) }
-                }, { advance(sent = true) })
+                // Bound the whole exchange, including a peer trickling bytes under SO_TIMEOUT.
+                val watchdog = java.util.Timer("CarLinkPro-auth-deadline", true)
+                val timeout = object : java.util.TimerTask() {
+                    override fun run() {
+                        if (finish(End.TIMEOUT) && link is UsbRoute) link.close()
+                    }
+                }
+                watchdog.schedule(timeout, options.authTimeoutMillis)
+                try {
+                    link.prepare { finish(End.LOST) }
+                    if (end.isDone) return end.get()
+                    link.authenticate(auth, grant, { local, key ->
+                        try { listen(local, key) } finally { key.fill(0) }
+                    }, { watchdog.cancel(); advance(sent = true) })
+                } finally { watchdog.cancel() }
             }
             if (end.isDone) return end.get()
             if (result != null) return result
-            if (!playing.await(35, TimeUnit.SECONDS)) finish(End.TIMEOUT)
+            if (!playing.await(options.playTimeoutMillis, TimeUnit.MILLISECONDS)) finish(End.TIMEOUT)
             return end.get()
         }
 
@@ -182,6 +217,7 @@ class PhoneEngine(
                 }, onStatus = {
                     if (active) when (it.stage) {
                         "CONNECTED" -> advance(connected = true)
+                        "CLOSED" -> finish(End.LOST)
                         "INVALID_FRAME" -> finish(End.INVALID)
                         "NO_CONNECTION_30S" -> finish(End.TIMEOUT)
                         in SessionControlServer.LOST_STAGES -> finish(End.LOST)
@@ -202,6 +238,7 @@ class PhoneEngine(
             }, onIdrRequest = onIdr, onStop = {
                 finish(if (it == "TEARDOWN") End.DISCONNECTED else End.LOST)
             }))
+            source.preference = options.video
             source.expectedPeer = link.peer
             link.configure(source)
             source.start()

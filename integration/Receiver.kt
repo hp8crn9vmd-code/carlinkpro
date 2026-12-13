@@ -7,8 +7,8 @@ import java.util.concurrent.TimeUnit
 import org.aionlink.projection.TsRtpStreamer
 import kotlin.math.ceil
 
-private fun session(binary: String, dir: File, mode: Authorization, store: TrustedDevices, pair: KeyPair): Double {
-        val process = ProcessBuilder(binary, mode.name).also { it.environment().remove("FIXTURE_PASSWORD") }.directory(dir).redirectError(ProcessBuilder.Redirect.DISCARD).start()
+private fun session(binary: String, dir: File, mode: Authorization, store: TrustedDevices, pair: KeyPair, offer: CastOffer = CastOffer.DEFAULT): Double {
+        val process = ProcessBuilder(binary, mode.name, offer.name).also { it.environment().remove("FIXTURE_PASSWORD") }.directory(dir).redirectError(ProcessBuilder.Redirect.DISCARD).start()
         try {
             val usb = UsbRoute(process.inputStream, process.outputStream)
             val start = System.nanoTime()
@@ -20,12 +20,15 @@ private fun session(binary: String, dir: File, mode: Authorization, store: Trust
                         if (mode == Authorization.PAIR) "TESTONLY".toByteArray() else null,
                         System.currentTimeMillis() + 30_000)
                 }
-            }, retries = 0) { stream ->
+            }, retries = 0, options = SessionOptions(offer,
+                org.aionlink.projection.WfdFormats.Preference.FULL_HD.takeIf { offer == CastOffer.NORMAL }
+                    ?: org.aionlink.projection.WfdFormats.Preference.DEFAULT)) { stream ->
                 elapsed = System.nanoTime() - start
-                check(stream.aac)
+                check(stream.aac == (offer != CastOffer.NORMAL_AND_MIRROR))
+                check(stream.mode.width == if (offer == CastOffer.NORMAL) 1920 else 1280)
                 for (i in 0..4) {
                     stream.video(byteArrayOf(0,0,0,1,0x65) + ByteArray(4096), i * 33333L, true)
-                    stream.audio(TsRtpStreamer.adtsHeader(256) + ByteArray(256), i * 33333L)
+                    if (stream.aac) stream.audio(TsRtpStreamer.adtsHeader(256) + ByteArray(256), i * 33333L)
                 }
             }
             // The receiver exits only after independently checking AUTH, PLAY and media.
@@ -52,12 +55,16 @@ fun main(args: Array<String>) {
     val key = keys.getKey("record", password) as SecretKey
     val pair = KeyPair(keys.getCertificate("phone").publicKey, keys.getKey("phone", password) as PrivateKey)
     password.fill('\u0000')
-    fun runOnce(mode: Authorization) = session(args[0], dir, mode, TrustedDevices(dir.resolve("phone").toPath(), key), pair)
+    fun runOnce(mode: Authorization, offer: CastOffer = CastOffer.DEFAULT) =
+        session(args[0], dir, mode, TrustedDevices(dir.resolve("phone").toPath(), key), pair, offer)
     if (args[3] == "enroll") {
         runOnce(Authorization.PAIR)
         println("Initial enrollment verified")
         return
     }
+    runOnce(Authorization.RESUME_USB, CastOffer.NORMAL)
+    runOnce(Authorization.RESUME_USB, CastOffer.NORMAL_AND_MIRROR)
+    println("Normal cast with 1080p30 and normal/mirror offer with 720p30 video-only passed")
     runOnce(Authorization.RESUME_USB)
     Thread.sleep(250)
     val initial = descriptors()

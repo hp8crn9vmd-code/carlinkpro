@@ -4,8 +4,8 @@
 d35712788c9c1ecdb9b0018e0fba7381011d3d68 android/core/src/test/kotlin/org/aionlink/core/SessionTest.kt
 1e304fe4576aab26acbc937c7cee45df5808493d android/projection/src/main/kotlin/org/aionlink/projection/TsRtpStreamer.kt
 cddd6941870154a6f148126cc0b2847d7489a7a5 android/projection/src/main/kotlin/org/aionlink/projection/Uibc.kt
-325b6c18c7f2c0c83cecc2bda838cfb2344f3197 android/projection/src/main/kotlin/org/aionlink/projection/WfdFormats.kt
-ce0c52c7080a79dcad7c21e376c207f5ed928211 android/projection/src/main/kotlin/org/aionlink/projection/WfdSource.kt
+4e48cdaec333a67267ce4d82e6f01df91bbbe5f8 android/projection/src/main/kotlin/org/aionlink/projection/WfdFormats.kt
+b3d69723317c9233821e9d631eacad1e0e3f5f01 android/projection/src/main/kotlin/org/aionlink/projection/WfdSource.kt
 4412a50ce835f323b0959d60918b68ea11a533df android/projection/src/test/kotlin/org/aionlink/projection/TsRtpStreamerTest.kt
 a61dc7bc783dfb9cc2fd870a8a4a448eb2d4f76b android/projection/src/test/kotlin/org/aionlink/projection/UibcTest.kt
 4647b3daba3fb9aacf243eeffc5cfbf132d96af8 android/projection/src/test/kotlin/org/aionlink/projection/WfdFormatsTest.kt
@@ -16,7 +16,7 @@ a61dc7bc783dfb9cc2fd870a8a4a448eb2d4f76b android/projection/src/test/kotlin/org/
 3723f6735876185d07f687d4d8d1bb570f99d809 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/BootstrapDelivery.kt
 243160f8c4f8ae1fd78f990e20e5c64db604a713 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/ExperimentalAuthCrypto.kt
 916f6fa5a92bc38721e6bb0845035be3fe6ee0f0 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/ExperimentalAuthWire.kt
-a61e06acb908edef27062a5ae8f0c592a22a9c65 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/ExperimentalNormalAuth.kt
+af8717cd95464a27c7d634d1cda61b58eb79bacc android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/ExperimentalNormalAuth.kt
 e6b850d0fe1d6311813228d85c8ab9f80cdffcd3 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/GattInspection.kt
 4eb96c2478903f03c8b3ad1c4ec3c53258714fbf android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/NormalLinkReadiness.kt
 3aca29399dbd61636f7db4950c7c349f646d3ade android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/PlatformP2pAddress.kt

@@ -70,6 +70,8 @@ class ExperimentalNormalAuth internal constructor(pinInput: ByteArray, clientId:
             // The USB receiver may select v1.5 normal cast. All cryptographic checks below remain mandatory.
             val usb15 = usb && response.version == 1281 && response.workModes == 1
             if ((!usb15 && response.version != 1793) || (response.result ?: 0) != 0) return PeerCheck.BAD_VERSION_OR_RESULT
+            if (response.workModes != null && (response.workModes and modes) == 0)
+                return PeerCheck.BAD_VERSION_OR_RESULT
             val peerAuth = if (resume) {
                 if (response.authPoint != null || response.proof != null) return PeerCheck.MISSING_OR_INVALID_FIELDS
                 checkNotNull(binding?.expected)

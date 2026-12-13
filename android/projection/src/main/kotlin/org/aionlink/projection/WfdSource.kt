@@ -84,6 +84,7 @@ class WfdSource(
 
     /** Binds synchronously so the sink can connect as soon as AUTH is confirmed. */
     internal var expectedPeer: InetAddress? = null
+    internal var preference = WfdFormats.Preference.DEFAULT
     internal var tcpRoute: ((Int) -> Socket)? = null
     fun start() {
         val listener = ServerSocket()
@@ -140,7 +141,7 @@ class WfdSource(
                     sinkRtpPorts = WfdFormats.safeExcerpt(values["wfd_client_rtp_ports"]),
                     sinkOther = WfdFormats.safeExcerpt(values.filterKeys { it !in M3_PARAMETERS && it != "wfd_presentation_URL" }
                         .entries.joinToString("; ") { "${it.key}=${it.value}" }))
-                val video = WfdFormats.chooseVideo(values["wfd_video_formats"])
+                val video = WfdFormats.chooseVideo(values["wfd_video_formats"], preference)
                 val rtp = WfdFormats.clientRtpPorts(values["wfd_client_rtp_ports"])
                 if (video == null || rtp == null) {
                     publish("M3_UNSUPPORTED", "vídeo=${video != null}; puertoRTP=${rtp != null}"); return

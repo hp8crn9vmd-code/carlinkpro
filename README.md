@@ -34,7 +34,7 @@ receiver implementations. Upstream reports do not establish interoperability of 
   needs an adapter. PhoneEngine orchestrates the components directly. USB is emulator-tested only.
 - Device interoperability, on-device credential provisioning, radio reconnects, latency, sustained throughput,
   soak stability and security review remain outstanding. Kotlin warns about ServerPort copy visibility.
-- 122 JVM tests passed with loopback enabled on Java 21, including synthetic peers.
+- 125 JVM tests passed with loopback enabled on Java 21, including synthetic peers.
 
 ## Optional Android transports
 
@@ -236,3 +236,21 @@ passed after warmup. Median startup was 14.69 ms and p95 was 23.38 ms. JVM
 descriptors stayed at 18 with zero remaining session workers. Additional tests
 cover record tampering, key substitution, forged signatures, grant scope,
 denial and expiry. No production keys were used.
+
+## Profile selection and deadlines (2026-12-13)
+
+`SessionOptions` defaults to AionLink's 261 cast offer and preference for 720p30.
+The other offers are NORMAL (1) and NORMAL_AND_MIRROR (257). The pinned
+receiver selected normal cast in both extra tests. It validated the 1080p30
+selection with AAC and a 720p30 video-only session respectively, including
+AUTH and media framing. No mirror-only acceptance is inferred. The synthetic
+video payload tests negotiation and packetization, not visual resolution.
+The CEA table and AVC level bits follow VideoFormats.cpp at the Android
+revision linked above. FULL_HD and HIGH_FRAME_RATE are opt-in preferences.
+An unsupported AVC level falls back to a compatible offered mode.
+
+The default AUTH deadline is 15 seconds, including slow partial reads. PLAY
+has a separate 35 second deadline. Time spent obtaining user approval is
+outside the AUTH deadline. Recovery requests a fresh route and grant within
+the configured retry budget. Test coverage includes a partial response and
+two timed-out connections with one allowed retry.

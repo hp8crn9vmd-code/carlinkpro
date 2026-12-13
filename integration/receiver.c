@@ -21,8 +21,9 @@ static void stop(void *ctx) {}
 static int reset(void *ctx) { return 0; }
 
 int main(int argc, char **argv) {
-    if (argc != 2) return 2;
+    if (argc != 3) return 2;
     bool quick = strcmp(argv[1], "RESUME_USB") == 0;
+    bool silent = strcmp(argv[2], "NORMAL_AND_MIRROR") == 0;
     iccoa_log_init(NULL, 99, false);
     iccoa_config_t cfg;
     iccoa_config_init_defaults(&cfg);
@@ -33,7 +34,8 @@ int main(int argc, char **argv) {
     iccoa_transport_ops_t ops = {.read_bulk=rx, .write_bulk=tx, .is_connected=live,
                                  .close_session=stop, .reset_device=reset};
     iccoa_transport_t tr = {&ops, &cfg};
-    iccoa_session_options_t opts = {.cfg=&cfg, .crypto=&crypto, .disable_bridge_flags=true};
+    iccoa_session_options_t opts = {.cfg=&cfg, .crypto=&crypto, .disable_bridge_flags=true,
+                                    .wfd_disable_audio=silent, .wfd_omit_car_mode=silent};
     iccoa_session_t *session = iccoa_session_create(tr, &opts);
     if (!session) return 5;
     for (int i = 0; i < 400; i++) {
@@ -44,7 +46,8 @@ int main(int argc, char **argv) {
         if (st.auth_confirmed && st.was_quick_reconnect != quick) return 7;
         if (st.auth_confirmed && st.rtsp_playing && st.mpegts.rtp_packets > 0 &&
             st.mpegts.pat_parsed && st.mpegts.pmt_parsed && st.mpegts.video_pes_packets &&
-            st.mpegts.audio_adts_frames >= 4 && !st.mpegts.rtp_bad_packets && !st.mpegts.ts_sync_drops) return 0;
+            st.negotiated_work_modes == 1 &&
+            (silent ? st.mpegts.audio_adts_frames == 0 : st.mpegts.audio_adts_frames >= 4) && !st.mpegts.rtp_bad_packets && !st.mpegts.ts_sync_drops) return 0;
     }
     return 6;
 }
