@@ -19,6 +19,11 @@
 
 ## New execution records
 
+### QA-11 — Authorized USB debugging relay, 2026-12-13 UTC
+
+- Candidate `cbc06984e19c01f3563528eba9a29652f8c77b1c`, [successful run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49139863334), job 151162032137. Six invalid argument rejections, three unavailable-tunnel retry matrices and ten protocol-specific localhost relay cases passed (authorization denial, fragmented invalid-service and cancellation). Existing full regression passed (129 JVM, 6 Android, 14 SDK). Original guard and pinned artifact verification passed. Conditional gates not executed are not counted again.
+- No physical ADB daemon, cable or vehicle verification. No production runtime changes, artifact digest changes or new release. QA-11 PASS at local relay scope; P02 2/4, total 11/42. Next independent gate QA-12.
+
 ### QA-10 — Simulated USB transport, 2026-12-13 UTC
 
 - Initial candidate `4ad6cbef5c351f4dcc85a706ea4d1bf15293d38c`, [failed run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49137127297), job 151153364594: 13/13 mux cases passed; test assertion at QA10Usb.kt:44 checked release count before concurrent cleanup had completed. Corrected test awaits actual release completion with a bounded 3-second deadline, preserving exactly-once assertion; no engine patch.
