@@ -32,8 +32,9 @@ fun main(){
     var count=0
     for(limit in listOf(1,7,65536)) for((bytes,expected) in cases){
         val out=ByteArrayOutputStream();val release=AtomicInteger();val got=AtomicReference<End>();val end=CountDownLatch(1)
+        val cleanup=CountDownLatch(1)
         val input=ShortInput(bytes,limit)
-        val route=UsbRoute(input,out,AutoCloseable{release.incrementAndGet();input.close();out.close()})
+        val route=UsbRoute(input,out,AutoCloseable{try { release.incrementAndGet();input.close();out.close() } finally { cleanup.countDown() }})
         try{
             route.prepare{got.set(it);end.countDown()}
             check(end.await(3,TimeUnit.SECONDS))
@@ -41,7 +42,8 @@ fun main(){
             check(out.toByteArray().contentEquals(startup))
             // reader calls lost before its close, so explicit close races idempotently
         }finally{route.close();route.close()}
-        check(release.get()==1)
+        check(cleanup.await(3,TimeUnit.SECONDS)) { "resource release did not complete" }
+        check(release.get()==1) { "release count=${release.get()} limit=$limit expected=$expected" }
         count++
     }
     println("QA-10 CarLink: $count/15 actual USB route EOF/truncation/invalid-service and fresh-resource cases passed")

@@ -1,3 +1,7 @@
 # QA-10 — USB-only transport verification
 
 Use synthetic byte streams and Robolectric USB accessory state; no ADB debugging or physical radio. Existing full SDK regression remains mandatory (including receiver fixtures). New engine matrix covers fragmented/coalesced reads, EOF, invalid frames or write failure, stall/cancellation and exactly-once cleanup according to the engine API. Android test checks competing accessories, per-accessory permission changes, denial without retries, detach and reattach. Java OutputStream contract is complete write or throw; synthetic segmented underlying writes are not a physical short-write measurement. CarLink uses local internal loopback plumbing as designed; no external network or ADB link. Physical AOA and hardware re-enumeration remain deferred. No original runtime changes. Require full CI success before acceptance.
+
+## First-run correction
+
+[Initial CI](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49137127297) passed all 13 mux cases but failed at QA10Usb.kt:44. The reader reports loss before close; a concurrent close can see the atomic closed flag before the resource release callback runs. The test incorrectly assumed synchronous completion after either caller returned. Wait for the actual release callback with a bounded 3-second deadline, then retain the exactly-once assertion. This is a test synchronization correction, not a demonstrated engine fix. Re-run all cases and full regression; no original source changes.
