@@ -34,7 +34,7 @@ receiver implementations. Upstream reports do not establish interoperability of 
   needs an adapter. PhoneEngine orchestrates the components directly. USB is emulator-tested only.
 - Device interoperability, on-device credential provisioning, radio reconnects, latency, sustained throughput,
   soak stability and security review remain outstanding. Kotlin warns about ServerPort copy visibility.
-- 116 JVM tests passed with loopback enabled on Java 21, including synthetic peers.
+- 117 JVM tests passed with loopback enabled on Java 21, including synthetic peers.
 
 ## Optional Android transports
 
@@ -159,7 +159,7 @@ No authorized normative ICCOA specification or certification suite was available
 Interoperability is established only for the tested profiles. Normal pairing
 is implemented. Recovery performs a fresh authorized exchange. Persistent
 trusted-device quick pairing, OEM provisioning, alternate USB profiles and
-LPCM transmission remain unsupported. UIBC can carry plaintext on the observed
+other audio formats remain unsupported. UIBC can carry plaintext on the observed
 profile. Use only a trusted link and mediate input delivery at the platform boundary.
 
 1. With authorized test phones and parked receivers, confirm accessory identity,
@@ -183,3 +183,17 @@ callback after reading the response. With that test fix the fresh checkout
 passed all 116 tests, 25 repetitions of the five WFD tests, Android binding
 compilation, both FFmpeg comparisons and another ten independent USB receiver
 sessions. No Android virtual device, physical phone or vehicle was used.
+
+## WFD LPCM (2026-12-13)
+
+When the negotiated stream exposes `lpcm`, feed `pcm16Le(samples, ptsUs)` after the
+first video unit. Supply interleaved stereo signed 16-bit little-endian frames at
+48 kHz. The packetizer accumulates 480 frames per PES, with network byte order
+and an LPCM stream descriptor. Incomplete final blocks are discarded. AAC still
+takes priority if offered. A one-second fragmented test independently demuxed
+100 packets and checked sample equality, descriptor, timing and PMT CRC. No
+claim of playback on a physical sink.
+
+Wire reference is Android Wi-Fi Display in [frameworks/av](https://github.com/LineageOS/android_frameworks_av/tree/99885127c34ad960efbb6c585c27938f384e6d75/media/libstagefright/wifi-display/source),
+Converter.cpp and TSPacketizer.cpp (Apache 2.0). The Kotlin changes implement
+the observed format within the GPL packetizer. No Android code is linked.

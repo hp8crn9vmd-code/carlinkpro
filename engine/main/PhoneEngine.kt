@@ -41,11 +41,15 @@ enum class End { CANCELLED, DENIED, REJECTED, INVALID, DISCONNECTED, LOST, TIMEO
 enum class Phase { CONNECTING, CONFIRMED_SENT, CONTROL, PLAYING }
 
 /** Encoded input only. Calls block on transport backpressure. Discard after the session ends. */
-class Stream internal constructor(val mode: WfdVideoMode, val aac: Boolean,
+class Stream internal constructor(val mode: WfdVideoMode, val aac: Boolean, val lpcm: Boolean,
                                   private val mux: TsRtpStreamer, private val active: () -> Boolean) {
     fun video(annexB: ByteArray, ptsUs: Long, keyframe: Boolean) {
         check(active())
         mux.onAccessUnit(annexB, ptsUs, keyframe)
+    }
+    fun pcm16Le(samples: ByteArray, ptsUs: Long) {
+        check(active() && lpcm)
+        mux.onPcm16Le(samples, ptsUs)
     }
     fun audio(adts: ByteArray, ptsUs: Long) {
         check(active() && aac)
@@ -204,13 +208,14 @@ class PhoneEngine(
                 connect(play.sink, play.rtpPort)
             } else null
             val aac = play.audioCodec == WfdFormats.AAC_48K_STEREO
+            val lpcm = play.audioCodec == WfdFormats.LPCM_48K_STEREO
             val mux = TsRtpStreamer({ packet ->
                 try {
                     if (tcp != null) tcp.getOutputStream().write(TsRtpStreamer.tcpFrame(packet))
                     else udp!!.send(DatagramPacket(packet, packet.size, play.sink, play.rtpPort))
                 } catch (e: IOException) { finish(End.LOST); throw e }
-            }, audio = aac)
-            advance(stream = Stream(play.mode, aac, mux) { !end.isDone })
+            }, audio = aac, lpcm = lpcm)
+            advance(stream = Stream(play.mode, aac, lpcm, mux) { !end.isDone })
         }
     }
 }

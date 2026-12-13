@@ -3,7 +3,7 @@ package org.aionlink.projection
 import java.io.ByteArrayOutputStream
 
 /**
- * Minimal MPEG-2 TS (ISO/IEC 13818-1) muxer for one H.264 stream and an optional AAC (ADTS) stream, carried as
+ * Minimal MPEG-2 TS (ISO/IEC 13818-1) muxer for one H.264 stream and an optional AAC (ADTS) or WFD LPCM stream, carried as
  * RTP payload type 33 (RFC 2250) with up to seven TS packets per datagram, as used by Wi-Fi Display sources.
  * PIDs follow the Wi-Fi Display convention: PMT 0x100, video/PCR 0x1011, audio 0x1100.
  * Thread-safe: video and audio producers may call from different threads.
@@ -11,8 +11,10 @@ import java.io.ByteArrayOutputStream
 class TsRtpStreamer(
     private val sendDatagram: (ByteArray) -> Unit,
     ssrc: Int = java.security.SecureRandom().nextInt(),
-    private val audio: Boolean = false
+    private val audio: Boolean = false,
+    private val lpcm: Boolean = false
 ) {
+    init { require(!audio || !lpcm) { "Only one negotiated audio codec is supported" } }
     companion object {
         const val TS_SIZE = 188
         const val PMT_PID = 0x100
@@ -79,6 +81,39 @@ class TsRtpStreamer(
         audioFrames++
     }
 
+    // Wi-Fi Display LPCM, 6 audio units of 80 stereo frames per private_stream_1 PES.
+    private val pcmPacket = ByteArray(4 + 480 * 4).apply {
+        this[0] = 0xa0.toByte()
+        this[1] = 6
+        this[3] = 0x11
+    }
+    private var pcmOffset = 4
+    private var pcmTimestamp = 0L
+
+    /** Complete interleaved stereo frames. A partial 10 ms packet carries over to the next call. */
+    @Synchronized fun onPcm16Le(samples: ByteArray, ptsUs: Long) {
+        check(lpcm)
+        require(samples.size % 4 == 0 && ptsUs >= 0)
+        if (frames == 0L) return
+        var pos = 0
+        while (pos < samples.size) {
+            if (pcmOffset == 4) pcmTimestamp = ptsUs + (pos / 4) * 1_000_000L / 48000
+            val end = pos + minOf(samples.size - pos, pcmPacket.size - pcmOffset)
+            while (pos < end) {
+                pcmPacket[pcmOffset++] = samples[pos + 1]
+                pcmPacket[pcmOffset++] = samples[pos]
+                pos += 2
+            }
+            if (pcmOffset == pcmPacket.size) {
+                pcmOffset = 4
+                writePes(AUDIO_PID, 0xbd, pcmPacket, pcmTimestamp * 90 / 1000 + PTS_DELAY_90K,
+                    null, keyframe = false, bounded = true)
+                flush()
+                audioFrames++
+            }
+        }
+    }
+
     private fun pat(): ByteArray = psi(0x00, 0x0001, byteArrayOf(0x00, 0x01, (0xE0 or (PMT_PID ushr 8)).toByte(), PMT_PID.toByte()))
 
     private fun pmt(): ByteArray {
@@ -86,6 +121,8 @@ class TsRtpStreamer(
         streams.write(byteArrayOf((0xE0 or (VIDEO_PID ushr 8)).toByte(), VIDEO_PID.toByte(), 0xF0.toByte(), 0x00)) // PCR PID
         streams.write(byteArrayOf(0x1B, (0xE0 or (VIDEO_PID ushr 8)).toByte(), VIDEO_PID.toByte(), 0xF0.toByte(), 0x00)) // H.264
         if (audio) streams.write(byteArrayOf(0x0F, (0xE0 or (AUDIO_PID ushr 8)).toByte(), AUDIO_PID.toByte(), 0xF0.toByte(), 0x00)) // AAC ADTS
+        if (lpcm) streams.write(byteArrayOf(0x83.toByte(), (0xe0 or (AUDIO_PID ushr 8)).toByte(),
+            AUDIO_PID.toByte(), 0xf0.toByte(), 4, 0x83.toByte(), 2, 0x46, 0x2f))
         return psi(0x02, 0x0001, streams.toByteArray())
     }
 

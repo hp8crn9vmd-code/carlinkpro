@@ -45,7 +45,7 @@ object WfdFormats {
     const val AAC_48K_STEREO = "AAC 00000001 00"
     const val LPCM_48K_STEREO = "LPCM 00000002 00"
 
-    /** Samsung's library prefers AAC ("Using AAC audio."); AionLink streams AAC-LC 48 kHz stereo. LPCM is declared only. */
+    /** Samsung's library prefers AAC ("Using AAC audio."); AionLink streams AAC-LC 48 kHz stereo. LPCM uses 48 kHz stereo PCM16. */
     fun chooseAudio(sinkValue: String?): String? {
         val value = sinkValue?.trim() ?: return null
         if (value.isEmpty() || value.equals("none", true)) return null
