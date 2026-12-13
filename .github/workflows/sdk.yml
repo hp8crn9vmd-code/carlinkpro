@@ -69,6 +69,9 @@ jobs:
       - name: QA-07 handshake matrix
         if: github.ref == 'refs/heads/standardize/qa07-handshake-matrix' || github.event_name == 'workflow_dispatch'
         run: bash tests/qa07-handshake.sh
+      - name: QA-08 synthetic authentication boundaries
+        if: github.ref == 'refs/heads/standardize/qa08-synthetic-auth' || github.event_name == 'workflow_dispatch'
+        run: bash tests/qa08-auth.sh
       - name: QA-04 independent artifact integrity
         if: github.ref == 'refs/heads/standardize/qa04-artifact-integrity' || github.event_name == 'workflow_dispatch'
         env:
