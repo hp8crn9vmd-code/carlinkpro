@@ -86,9 +86,9 @@ class UibcServer(
     internal var expectedPeer: InetAddress? = null
     fun start() {
         val listener = ServerSocket()
+        server = listener
         listener.reuseAddress = true
         listener.bind(InetSocketAddress(local, port), 1)
-        server = listener
         onStatus("LISTENING")
         Thread({ run(listener) }, "AionLink-uibc").apply { isDaemon = true; start() }
     }
@@ -99,28 +99,45 @@ class UibcServer(
         try {
             listener.soTimeout = 60000
             val socket = listener.accept()
+            client = socket
             if (closed || (expectedPeer != null && socket.inetAddress != expectedPeer)) {
                 socket.close()
                 throw IOException("Unexpected peer")
             }
-            client = socket
             onStatus("CONNECTED")
             val parser = UibcParser()
-            val input = socket.getInputStream()
+            val input = java.io.DataInputStream(java.io.BufferedInputStream(socket.getInputStream()))
             val buffer = ByteArray(3000)
+            // TCP reads may split or coalesce GCM envelopes. Select the stream format once.
+            input.mark(1)
+            val encrypted = input.read() == 0
+            input.reset()
             while (!closed) {
-                val count = input.read(buffer)
-                if (count < 0) { onStatus("CLOSED_BY_RECEIVER"); break }
-                var data = buffer.copyOf(count)
-                if (data.isNotEmpty() && data[0] != '{'.code.toByte()) decrypt?.invoke(data)?.let { data = it }
-                parser.feed(String(data, Charsets.UTF_8)).forEach { events++; onEvent(it) }
+                val data = if (encrypted) {
+                    val ivSize = input.readInt()
+                    if (ivSize !in 12..16) throw IOException("Bad UIBC IV length")
+                    val iv = ByteArray(ivSize).also { input.readFully(it) }
+                    val size = input.readInt()
+                    if (size !in 16..65552) throw IOException("Bad UIBC ciphertext length")
+                    val frame = java.nio.ByteBuffer.allocate(8 + ivSize + size)
+                        .putInt(ivSize).put(iv).putInt(size).array()
+                    input.readFully(frame, 8 + ivSize, size)
+                    decrypt?.invoke(frame) ?: throw IOException("Invalid UIBC envelope")
+                } else {
+                    val count = input.read(buffer)
+                    if (count < 0) { onStatus("CLOSED_BY_RECEIVER"); break }
+                    buffer.copyOf(count)
+                }
+                try {
+                    parser.feed(String(data, Charsets.UTF_8)).forEach { events++; onEvent(it) }
+                } finally { data.fill(0) }
             }
         } catch (_: java.net.SocketTimeoutException) { if (!closed) onStatus("NO_CONNECTION_60S") }
         catch (_: IOException) { if (!closed) onStatus("IO_FAILURE") }
         finally { close() }
     }
 
-    override fun close() {
+    @Synchronized override fun close() {
         if (closed) return
         closed = true
         try { client?.close() } catch (_: IOException) { }

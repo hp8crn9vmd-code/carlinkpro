@@ -62,12 +62,13 @@ class WfdSource(
     private val pending = mutableMapOf<Int, String>()
     private var status = WfdStatus()
     private var mode: WfdVideoMode? = null
+    private var setupComplete = false
     private var clientPort: Int? = null
     private var audioCodec: String? = null
     private var uibc = false
     private var carDisplay: CarDisplayMode? = null
     private val sessionId = (java.security.SecureRandom().nextInt() and 0x7fffffff).coerceAtLeast(1)
-    private var keepAlive: Thread? = null
+    @Volatile private var keepAlive: Thread? = null
     private var sinkLogLines = 0
 
     /** Method and parameter names only: values may describe the session and stay out of the export. */
@@ -86,9 +87,9 @@ class WfdSource(
     internal var tcpRoute: ((Int) -> Socket)? = null
     fun start() {
         val listener = ServerSocket()
+        server = listener
         listener.reuseAddress = true
         listener.bind(InetSocketAddress(local, port), 1)
-        server = listener
         publish("LISTENING")
         Thread({ run(listener) }, "AionLink-rtsp").apply { isDaemon = true; start() }
     }
@@ -100,11 +101,11 @@ class WfdSource(
         try {
             listener.soTimeout = 30000
             val socket = listener.accept()
+            sink = socket
             if (closed || (expectedPeer != null && socket.inetAddress != expectedPeer)) {
                 socket.close()
                 throw IOException("Unexpected peer")
             }
-            sink = socket
             socket.tcpNoDelay = true
             publish("SINK_CONNECTED")
             val input = BufferedInputStream(socket.getInputStream())
@@ -179,13 +180,14 @@ class WfdSource(
                     M3_PARAMETERS.joinToString("") { "$it\r\n" }, "M3")
             }
             "SETUP" -> {
+                if (expectedPeer != null && setupComplete) { respond(output, seq, emptyList(), 455, "Method Not Valid in This State"); return }
                 val transport = message.headers["transport"] ?: ""
                 if (transport.contains("interleaved")) {
                     publish("M6_UNSUPPORTED", "interleaved"); respond(output, seq, emptyList(), 461, "Unsupported Transport"); return
                 }
                 val ports = Regex("client_port=(\\d+)(?:-(\\d+))?").find(transport)
                 val rtp = ports?.groupValues?.get(1)?.toIntOrNull() ?: clientPort
-                if (rtp == null || mode == null) { respond(output, seq, emptyList(), 400, "Bad Request"); return }
+                if (rtp == null || rtp !in 1..65535 || mode == null) { respond(output, seq, emptyList(), 400, "Bad Request"); return }
                 clientPort = rtp
                 val rtcp = ports?.groupValues?.getOrNull(2)?.takeIf { it.isNotEmpty() }
                 val clientPart = if (rtcp != null) "$rtp-$rtcp" else "$rtp"
@@ -198,12 +200,17 @@ class WfdSource(
                 // MiAuto's sink rejects anything other than server_port=<even>-<even+1>, whatever client_port had.
                 respond(output, seq, listOf("Session: $sessionId;timeout=30",
                     "Transport: RTP/AVP/$profile;unicast;client_port=$clientPart;server_port=$rtpServerPort-${rtpServerPort + 1}"))
+                setupComplete = true
                 publish("M6_SETUP", "puertoRTP=$rtp; transporte=$profile")
             }
             "PLAY" -> {
+                if (expectedPeer != null && !setupComplete) {
+                    respond(output, seq, emptyList(), 455, "Method Not Valid in This State")
+                    return
+                }
                 respond(output, seq, listOf("Session: $sessionId", "Range: npt=now-"))
                 val chosen = mode; val rtp = clientPort
-                if (chosen != null && rtp != null) {
+                if (chosen != null && rtp != null && keepAlive == null) {
                     publish("PLAYING", "${chosen.width}x${chosen.height}p${chosen.fps}")
                     onPlay(WfdPlay(socket.inetAddress, rtp, chosen, audioCodec, uibc, rtpTcp, carDisplay))
                     startKeepAlive(output)
@@ -236,8 +243,8 @@ class WfdSource(
         }
     }
 
-    private fun startKeepAlive(output: OutputStream) {
-        if (keepAlive != null) return
+    @Synchronized private fun startKeepAlive(output: OutputStream) {
+        if (closed || keepAlive != null) return
         keepAlive = Thread({
             try {
                 while (!closed) {

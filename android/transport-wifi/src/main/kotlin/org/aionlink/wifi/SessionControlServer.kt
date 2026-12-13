@@ -91,6 +91,7 @@ class SessionControlServer(
     private val heartbeatsOut = AtomicInteger(); private val acks = AtomicInteger(); private val failures = AtomicInteger()
     private val methods = java.util.Collections.synchronizedList(mutableListOf<Int>())
     @Volatile private var server: ServerSocket? = null
+    @Volatile private var heartbeat: Thread? = null
     @Volatile private var client: Socket? = null
     @Volatile private var closed = false
     @Volatile private var stage = "IDLE"
@@ -106,9 +107,9 @@ class SessionControlServer(
     internal var expectedPeer: InetAddress? = null
     fun start() {
         val socket = ServerSocket()
+        server = socket
         socket.reuseAddress = true
         socket.bind(InetSocketAddress(local, port), 1)
-        server = socket
         publish("LISTENING")
         Thread({ acceptLoop(socket) }, "AionLink-control").apply { isDaemon = true; start() }
     }
@@ -119,11 +120,11 @@ class SessionControlServer(
         try {
             listener.soTimeout = 30000
             val peer = listener.accept()
+            client = peer
             if (closed || (expectedPeer != null && peer.inetAddress != expectedPeer)) {
                 peer.close()
                 throw IOException("Unexpected peer")
             }
-            client = peer
             peer.tcpNoDelay = true; peer.keepAlive = true
             if (active) peer.soTimeout = carSilenceMs
             publish("CONNECTED")
@@ -131,7 +132,10 @@ class SessionControlServer(
             if (active) {
                 // Samsung r5/f.onConnect: BluetoothMacInfo{op=ADD(0), mac=""} when no adapter address is available.
                 send(output, UCarFrameWriter.flags(1, UCarFrameWriter.FORMAT_PB3, UCarFrameWriter.TYPE_SEND_SYNC), 22, ByteArray(0))
-                Thread({ heartbeatLoop(output) }, "AionLink-control-heartbeat").apply { isDaemon = true; start() }
+                val worker = Thread({ heartbeatLoop(output) }, "AionLink-control-heartbeat")
+                worker.isDaemon = true
+                heartbeat = worker
+                if (!closed) worker.start()
             }
             readLoop(DataInputStream(peer.getInputStream()), output)
         } catch (_: java.net.SocketTimeoutException) { if (!closed) publish(if (stage == "CONNECTED") "CAR_SILENT" else "NO_CONNECTION_30S") }
@@ -218,9 +222,10 @@ class SessionControlServer(
         plain.fill(0)
     }
 
-    override fun close() {
+    @Synchronized override fun close() {
         if (closed) return
         closed = true
+        heartbeat?.interrupt()
         try { client?.close() } catch (_: IOException) { }
         try { server?.close() } catch (_: IOException) { }
         key.fill(0)

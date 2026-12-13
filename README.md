@@ -34,7 +34,7 @@ receiver implementations. Upstream reports do not establish interoperability of 
   needs an adapter. PhoneEngine orchestrates the components directly. USB is emulator-tested only.
 - Device interoperability, on-device credential provisioning, radio reconnects, latency, sustained throughput,
   soak stability and security review remain outstanding. Kotlin warns about ServerPort copy visibility.
-- 112 JVM tests passed with loopback enabled on Java 21, including synthetic peers.
+- 116 JVM tests passed with loopback enabled on Java 21, including synthetic peers.
 
 ## Optional Android transports
 
@@ -50,7 +50,7 @@ permissions and lifecycle management. No connected-device or radio tests perform
 
 Run `kotlinc -J-Xmx256m -cp build/carlinkpro.jar -script media-check.kts`.
 One local run packetized 36,000 synthetic video/audio pairs into 519,600 RTP
-packets (649,420,800 bytes) in 0.40 seconds inside the timed loop. TS sync,
+packets (649,420,800 bytes) in 0.473 seconds inside the timed loop. TS sync,
 packet lengths and sequence continuity across wraparound passed. This measures
 in-memory packetization only. Payloads are synthetic and no network, codec,
 real-time playback or receiver was involved.
@@ -130,3 +130,47 @@ It does not verify decoding, physical AOA transfers or certification.
 The Android artifact was compiled and inspected, without running Android system
 services. Validate BLE, permission denial, network switches, USB detach/reattach,
 descriptor cancellation, and radio loss on the target phone and a parked receiver.
+
+## Stability and playback evidence (2026-12-13)
+
+* `RUNS=50 ./interop.sh` completed 50 independent receiver sessions after
+  one warmup. Median engine start to stream callback was 13.97 ms and p95
+  was 28.64 ms. This excludes the process launch and uses local pipes with
+  no real USB or radio delays. The receiver validated at least four ADTS
+  frames per session. Initial testing detected 52 workers still alive
+  500 ms after the last disconnect. After interrupting heartbeat waits and
+  tightening listener shutdown, the same run left zero named session workers.
+  JVM file descriptors were 18 before and 18 after. This short run does
+  not measure long-term heap usage.
+* `./decode.sh` requires FFmpeg, ffprobe, libx264 and an AAC encoder. A
+  two-second 1280×720 30 fps test pattern and stereo 48 kHz tone produced
+  60 H.264 access units and 95 ADTS frames over 1,577 RTP packets. Both
+  decoded SHA-256 hashes matched the respective source decodes. This test
+  exercises TsRtpStreamer directly, separately from the C receiver.
+* The integrated WFD listener now gates PLAY on SETUP. UIBC buffers complete
+  encrypted envelopes across TCP reads and rejects failed authentication.
+  Tests also exercise explicit disconnect, cancellation during AUTH, malformed
+  control ciphertext and credential format separation.
+
+## Release blockers and hardware test plan
+
+The evidence comes from pinned public implementations and peer emulation.
+No authorized normative ICCOA specification or certification suite was available.
+Interoperability is established only for the tested profiles. Normal pairing
+is implemented. Recovery performs a fresh authorized exchange. Persistent
+trusted-device quick pairing, OEM provisioning, alternate USB profiles and
+LPCM transmission remain unsupported. UIBC can carry plaintext on the observed
+profile. Use only a trusted link and mediate input delivery at the platform boundary.
+
+1. With authorized test phones and parked receivers, confirm accessory identity,
+   Android permission handling, real bulk transfer boundaries, USB channel order,
+   cable removal during each phase and re-enumeration. Verify no stale descriptor.
+2. Exercise BLE handoff, Wi-Fi Direct and AP routing with concurrent cellular data,
+   revoked permissions, out-of-range loss, screen lock and restored connectivity.
+   Check peer matching and fresh approval after changes of identity.
+3. On each target version verify pairing, rejected and expired credentials, mode
+   negotiation, shutdown and recovery against the licensed conformance vectors.
+4. Measure capture-to-display latency, audio drift, loss, thermal throttling,
+   sustained memory and power, multi-touch coordinates and foreground recovery.
+   Compare phone and head-unit logs after redaction. Run extended playback and
+   repeated hot-plug cycles before making any production claim.

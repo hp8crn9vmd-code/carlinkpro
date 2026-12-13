@@ -41,7 +41,7 @@ int main(void) {
         iccoa_session_get_stats(session, &st);
         if (st.auth_confirmed && st.rtsp_playing && st.mpegts.rtp_packets > 0 &&
             st.mpegts.pat_parsed && st.mpegts.pmt_parsed && st.mpegts.video_pes_packets &&
-            st.mpegts.audio_adts_frames && !st.mpegts.rtp_bad_packets && !st.mpegts.ts_sync_drops) return 0;
+            st.mpegts.audio_adts_frames >= 4 && !st.mpegts.rtp_bad_packets && !st.mpegts.ts_sync_drops) return 0;
     }
     return 6;
 }

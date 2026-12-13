@@ -3,9 +3,9 @@
 062dfec34be4d4e118bb7ac9bac40a7d9556cf12 android/core/src/test/kotlin/org/aionlink/core/BackgroundHandoffTest.kt
 d35712788c9c1ecdb9b0018e0fba7381011d3d68 android/core/src/test/kotlin/org/aionlink/core/SessionTest.kt
 3e78f06d0c2478604495853ce6d8f7a2631f3d33 android/projection/src/main/kotlin/org/aionlink/projection/TsRtpStreamer.kt
-da49c457423782b09c57091a6b1a446721594a35 android/projection/src/main/kotlin/org/aionlink/projection/Uibc.kt
+cddd6941870154a6f148126cc0b2847d7489a7a5 android/projection/src/main/kotlin/org/aionlink/projection/Uibc.kt
 7a5eed57364d8d71aecea95106f635644ed4057e android/projection/src/main/kotlin/org/aionlink/projection/WfdFormats.kt
-f0c2bb59f666414dbfb9f1ff3f57a349d787c9ab android/projection/src/main/kotlin/org/aionlink/projection/WfdSource.kt
+ce0c52c7080a79dcad7c21e376c207f5ed928211 android/projection/src/main/kotlin/org/aionlink/projection/WfdSource.kt
 4412a50ce835f323b0959d60918b68ea11a533df android/projection/src/test/kotlin/org/aionlink/projection/TsRtpStreamerTest.kt
 a61dc7bc783dfb9cc2fd870a8a4a448eb2d4f76b android/projection/src/test/kotlin/org/aionlink/projection/UibcTest.kt
 4647b3daba3fb9aacf243eeffc5cfbf132d96af8 android/projection/src/test/kotlin/org/aionlink/projection/WfdFormatsTest.kt
@@ -44,7 +44,7 @@ c1570055a1d8c1e8a74cc02205d9a0a1894b80ef android/transport-wifi/src/main/kotlin/
 96eeabd9846168d803f651fd70c9c45e98647d37 android/transport-wifi/src/main/kotlin/org/aionlink/wifi/ExperimentalAuthExchange.kt
 4d44b9dab78d03304a8fa34168d92566d41f1afe android/transport-wifi/src/main/kotlin/org/aionlink/wifi/OneShotTcpProbe.kt
 e8cc7fc774b8f6b4f4d64843fda90d3e65e0ae84 android/transport-wifi/src/main/kotlin/org/aionlink/wifi/P2pSourceAddress.kt
-03b5cf6d1e61292ee481ba91e55413030b8bef8c android/transport-wifi/src/main/kotlin/org/aionlink/wifi/SessionControlServer.kt
+44623d258a3cc6ea2ac1d7971b815cf97ee38ebf android/transport-wifi/src/main/kotlin/org/aionlink/wifi/SessionControlServer.kt
 c7b41efb971da5aecfc5946f434c32512e06bde2 android/transport-wifi/src/test/kotlin/org/aionlink/wifi/ExperimentalAuthExchangeTest.kt
 1eda8788d7cf704fb4343af61cc896f9fbdc7020 android/transport-wifi/src/test/kotlin/org/aionlink/wifi/OneShotTcpProbeTest.kt
 ed174006c56c00dba58bf7081e4e079181420440 android/transport-wifi/src/test/kotlin/org/aionlink/wifi/P2pSourceAddressTest.kt

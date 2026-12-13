@@ -20,4 +20,4 @@ gcc -D_GNU_SOURCE -DMBEDTLS_CONFIG_FILE='"mbedtls_config_qnx.h"' -Ithird_party/m
 sha256sum -c dependencies.sha256
 cp=build/carlinkpro.jar:$(cut -c67- dependencies.sha256 | paste -sd:)
 kotlinc integration/Receiver.kt -cp "$cp" -d build/receiver.jar
-timeout 55 kotlin -cp "build/receiver.jar:$cp" ReceiverKt "$tmp/receiver"
+timeout 180 kotlin -cp "build/receiver.jar:$cp" ReceiverKt "$tmp/receiver" "${RUNS:-1}"
