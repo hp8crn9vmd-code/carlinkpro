@@ -103,6 +103,7 @@ class SessionControlServer(
     }
 
     /** Binds synchronously so the listener exists before AuthConfirm is sent. */
+    internal var expectedPeer: InetAddress? = null
     fun start() {
         val socket = ServerSocket()
         socket.reuseAddress = true
@@ -118,6 +119,10 @@ class SessionControlServer(
         try {
             listener.soTimeout = 30000
             val peer = listener.accept()
+            if (closed || (expectedPeer != null && peer.inetAddress != expectedPeer)) {
+                peer.close()
+                throw IOException("Unexpected peer")
+            }
             client = peer
             peer.tcpNoDelay = true; peer.keepAlive = true
             if (active) peer.soTimeout = carSilenceMs
@@ -144,11 +149,12 @@ class SessionControlServer(
             val body = ByteArray(parsed.totalBytes - UCarFrameReader.HEADER_BYTES)
             input.readFully(body)
             received.incrementAndGet()
-            synchronized(methods) { methods += parsed.category * 1000 + parsed.method }
+            synchronized(methods) { if (methods.size == 8) methods.removeAt(0); methods += parsed.category * 1000 + parsed.method }
             // Proto3 omits defaults, so InvokeApp{id=0, START, displayMode=0} legitimately arrives with an empty body.
             val plain = if (body.isEmpty()) ByteArray(0) else try { ExperimentalAuthCrypto.sessionOpen(key, body) }
                 catch (_: Exception) { failures.incrementAndGet(); null }
             body.fill(0)
+            if (plain == null && expectedPeer != null) throw IllegalArgumentException("Invalid envelope")
             val control = parsed.category == UCarFrameWriter.CATEGORY_CONTROL
             if (control && parsed.method == METHOD_GET_CONFIG_RESPONSE && plain != null) carConfig = CarConfigSummary.of(plain)
             if (control && parsed.method == METHOD_HEARTBEAT) heartbeatsIn.incrementAndGet()

@@ -82,6 +82,8 @@ class WfdSource(
     private fun publish(stage: String, detail: String = "") { status = status.copy(stage = stage, detail = detail); onStatus(status) }
 
     /** Binds synchronously so the sink can connect as soon as AUTH is confirmed. */
+    internal var expectedPeer: InetAddress? = null
+    internal var tcpRoute: ((Int) -> Socket)? = null
     fun start() {
         val listener = ServerSocket()
         listener.reuseAddress = true
@@ -98,6 +100,10 @@ class WfdSource(
         try {
             listener.soTimeout = 30000
             val socket = listener.accept()
+            if (closed || (expectedPeer != null && socket.inetAddress != expectedPeer)) {
+                socket.close()
+                throw IOException("Unexpected peer")
+            }
             sink = socket
             socket.tcpNoDelay = true
             publish("SINK_CONNECTED")
@@ -216,6 +222,7 @@ class WfdSource(
     private fun connectRtpTcp(address: InetAddress, port: Int): Boolean {
         try { rtpTcp?.close() } catch (_: IOException) { }
         rtpTcp = null
+        tcpRoute?.let { rtpTcp = it(port); return true }
         val socket = Socket()
         return try {
             socket.bind(InetSocketAddress(local, 0))

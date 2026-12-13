@@ -68,7 +68,7 @@ class WfdSourceTest {
     }
 
     /** Runs M1 to M5 against a synthetic sink that reports [rtpPorts]; returns the SETUP-ready input stream. */
-    private fun negotiate(source: WfdSource, sink: Socket, rtpPorts: String, extraM3: String = ""): BufferedInputStream {
+    internal fun negotiate(source: WfdSource, sink: Socket, rtpPorts: String, extraM3: String = ""): BufferedInputStream {
         sink.soTimeout = 3000
         val input = BufferedInputStream(sink.getInputStream())
         val m1 = source.read(input)!!

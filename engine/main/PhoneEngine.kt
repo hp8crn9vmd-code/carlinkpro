@@ -1,0 +1,203 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package carlinkpro
+
+import java.io.IOException
+import java.net.*
+import java.util.concurrent.*
+import java.util.concurrent.atomic.AtomicBoolean
+import org.aionlink.iccoa.*
+import org.aionlink.projection.*
+import org.aionlink.wifi.*
+
+/** Transfers ownership of both arrays. Supply a fresh, explicitly authorized grant per attempt. */
+class Grant(val pin: ByteArray, val clientId: ByteArray, val model: String) : AutoCloseable {
+    override fun close() { pin.fill(0); clientId.fill(0) }
+}
+
+open class Route(val peer: Inet4Address, val port: Int = 57209, val bind: (Socket) -> Unit = {}) : AutoCloseable {
+    init { require(port in 1..65535 && !peer.isAnyLocalAddress && !peer.isMulticastAddress) }
+    internal open fun prepare(lost: () -> Unit) {}
+    internal open fun confirmed() {}
+    internal open fun configure(source: WfdSource) {}
+    override fun close() {}
+}
+
+enum class End { CANCELLED, DENIED, REJECTED, INVALID, DISCONNECTED, LOST, TIMEOUT, LOCAL_ERROR }
+enum class Phase { CONNECTING, CONFIRMED_SENT, CONTROL, PLAYING }
+
+/** Encoded input only. Calls block on transport backpressure. Discard after the session ends. */
+class Stream internal constructor(val mode: WfdVideoMode, val aac: Boolean,
+                                  private val mux: TsRtpStreamer, private val active: () -> Boolean) {
+    fun video(annexB: ByteArray, ptsUs: Long, keyframe: Boolean) {
+        check(active())
+        mux.onAccessUnit(annexB, ptsUs, keyframe)
+    }
+    fun audio(adts: ByteArray, ptsUs: Long) {
+        check(active() && aac)
+        mux.onAudioFrame(adts, ptsUs)
+    }
+}
+
+/** Single use. Call run on a worker thread. Callbacks may run on different I/O threads. */
+class PhoneEngine(
+    private val route: () -> Route,
+    private val authorize: (Route) -> Grant?,
+    private val retries: Int = 2,
+    private val onPhase: (Phase) -> Unit = {},
+    private val onTouch: (UibcEvent) -> Unit = {},
+    private val onIdr: () -> Unit = {},
+    private val onStream: (Stream) -> Unit
+) : AutoCloseable {
+    private val started = AtomicBoolean()
+    private val cancelled = CountDownLatch(1)
+    @Volatile private var current: Attempt? = null
+    init { require(retries in 0..8) }
+
+    override fun close() {
+        cancelled.countDown()
+        current?.finish(End.CANCELLED)
+    }
+
+    fun run(): End {
+        check(started.compareAndSet(false, true))
+        for (index in 0..retries) {
+            if (cancelled.count == 0L) return End.CANCELLED
+            val attempt = Attempt()
+            current = attempt
+            val result = try {
+                if (cancelled.count == 0L) return End.CANCELLED
+                attempt.connect()
+            } catch (_: IOException) { End.LOST }
+            catch (_: InterruptedException) { Thread.currentThread().interrupt(); return End.CANCELLED }
+            catch (_: Exception) { End.LOCAL_ERROR }
+            finally { attempt.close(); current = null }
+            if (cancelled.count == 0L) return End.CANCELLED
+            if (index == retries || result !in setOf(End.TIMEOUT, End.LOST)) return result
+            if (cancelled.await(minOf(8000L, 250L shl index), TimeUnit.MILLISECONDS)) return End.CANCELLED
+        }
+        error("unreachable")
+    }
+
+    private inner class Attempt : AutoCloseable {
+        private val end = CompletableFuture<End>()
+        private val auth = Socket()
+        private val resources = ArrayDeque<AutoCloseable>()
+        private val playing = CountDownLatch(1)
+        private var confirmed = false
+        private var control = false
+        private var pending: Stream? = null
+        @Volatile private var published = false
+        private lateinit var link: Route
+
+        fun finish(reason: End) {
+            if (end.complete(reason)) {
+                playing.countDown()
+                runCatching { auth.close() }
+            }
+        }
+        override fun close() {
+            finish(End.CANCELLED)
+            val closing = synchronized(resources) { resources.toList() }
+            closing.forEach { runCatching { it.close() } }
+        }
+        private fun <T : AutoCloseable> own(item: T): T = synchronized(resources) {
+            if (end.isDone) { item.close(); throw IOException("Session ended") }
+            resources.addFirst(item)
+            item
+        }
+        fun connect(): End {
+            onPhase(Phase.CONNECTING)
+            link = own(route())
+            val result = (authorize(link) ?: return End.DENIED).use { grant ->
+                link.prepare { finish(End.LOST) }
+                if (end.isDone) return end.get()
+                ExperimentalAuthExchange.run(auth, link.peer, link.port, grant.pin, grant.clientId, grant.model,
+                    onAuthenticated = { local, key ->
+                        try { listen(local, key) } finally { key.fill(0) }
+                    }, confirmed = {
+                        link.confirmed()
+                        advance(sent = true)
+                    }, bind = link.bind)
+            }
+            if (end.isDone) return end.get()
+            if (!confirmed) return when {
+                result.startsWith("RESPONSE_") -> End.REJECTED
+                result == "TIMEOUT" -> End.TIMEOUT
+                result in setOf("TRUNCATED_OR_CLOSED", "IO_FAILURE", "BIND_FAILED") -> End.LOST
+                result == "INVALID_FRAME_OR_INPUT" -> End.INVALID
+                else -> End.LOCAL_ERROR
+            }
+            if (!playing.await(35, TimeUnit.SECONDS)) finish(End.TIMEOUT)
+            return end.get()
+        }
+
+        @Synchronized private fun advance(sent: Boolean = false, connected: Boolean = false, stream: Stream? = null) {
+            if (end.isDone) return
+            try {
+                if (sent) { confirmed = true; onPhase(Phase.CONFIRMED_SENT) }
+                if (connected) control = true
+                if (stream != null) pending = stream
+                if (!confirmed || !control || published) return
+                if (!announced) { announced = true; onPhase(Phase.CONTROL) }
+                val output = pending ?: return
+                published = true
+                playing.countDown()
+                onPhase(Phase.PLAYING)
+                onStream(output)
+            } catch (_: Exception) { finish(End.LOCAL_ERROR) }
+        }
+        private var announced = false
+
+        private fun listen(local: Inet4Address, key: ByteArray) {
+            val touchKey = key.copyOf()
+            own(AutoCloseable { touchKey.fill(0) })
+            for (port in listOf(SessionControlServer.MEDIA_PORT, SessionControlServer.SENSOR_PORT, SessionControlServer.PORT)) {
+                val active = port == SessionControlServer.PORT
+                val server = own(SessionControlServer(local, key.copyOf(), port, active, onFrame = {
+                    if (active && it.category == UCarFrameWriter.CATEGORY_CONTROL) when (it.method) {
+                        SessionControlServer.METHOD_DISCONNECT -> finish(End.DISCONNECTED)
+                        SessionControlServer.METHOD_CAR_TO_FOREGROUND -> onIdr()
+                    }
+                }, onStatus = {
+                    if (active) when (it.stage) {
+                        "CONNECTED" -> advance(connected = true)
+                        "INVALID_FRAME" -> finish(End.INVALID)
+                        "NO_CONNECTION_30S" -> finish(End.TIMEOUT)
+                        in SessionControlServer.LOST_STAGES -> finish(End.LOST)
+                    }
+                }))
+                server.expectedPeer = link.peer
+                server.start()
+            }
+            val touch = own(UibcServer(local, onEvent = {
+                if (published && !end.isDone) onTouch(it)
+            }, onStatus = {}, decrypt = { runCatching { ExperimentalAuthCrypto.sessionOpen(touchKey, it) }.getOrNull() }))
+            touch.expectedPeer = link.peer
+            touch.start()
+            val source = own(WfdSource(local, onStatus = {}, onPlay = { play ->
+                try { startMedia(local, play) } catch (_: Exception) { finish(End.LOST) }
+            }, onIdrRequest = onIdr, onStop = {
+                finish(if (it == "TEARDOWN") End.DISCONNECTED else End.LOST)
+            }))
+            source.expectedPeer = link.peer
+            link.configure(source)
+            source.start()
+        }
+
+        private fun startMedia(local: Inet4Address, play: WfdPlay) {
+            val tcp = play.rtpTcp
+            val udp = if (tcp == null) own(DatagramSocket(null)).apply {
+                bind(InetSocketAddress(local, WfdSource.RTP_SERVER_PORT))
+                connect(play.sink, play.rtpPort)
+            } else null
+            val aac = play.audioCodec == WfdFormats.AAC_48K_STEREO
+            val mux = TsRtpStreamer({ packet ->
+                try {
+                    if (tcp != null) tcp.getOutputStream().write(TsRtpStreamer.tcpFrame(packet))
+                    else udp!!.send(DatagramPacket(packet, packet.size, play.sink, play.rtpPort))
+                } catch (e: IOException) { finish(End.LOST); throw e }
+            }, audio = aac)
+            advance(stream = Stream(play.mode, aac, mux) { !end.isDone })
+        }
+    }
+}

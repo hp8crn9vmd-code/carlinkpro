@@ -1,6 +1,6 @@
 # CarLinkPro
 
-Partial phone-side ICCOA library for Kotlin/JVM. No complete connection entry point yet.
+Experimental phone-side ICCOA library for Kotlin/JVM. Start with `carlinkpro.PhoneEngine`.
 Do not deploy to vehicles.
 
 ## Build and test
@@ -14,8 +14,8 @@ coroutines-test are test dependencies. No application or projection bridge is re
 
 ## Provenance and scope
 
-Selected unmodified Kotlin files from [AionLink Open](https://github.com/codepdbh/aionlink-open/tree/0c999df253dad40d13691f2708908e1d79269dc2)
-by its contributors, GPL-3.0-or-later. See LICENSE and sources.lock for exact paths
+Selected Kotlin files adapted from [AionLink Open](https://github.com/codepdbh/aionlink-open/tree/0c999df253dad40d13691f2708908e1d79269dc2)
+by its contributors, GPL-3.0-or-later. See LICENSE, upstream.lock (original) and sources.lock (adapted) for exact paths
 and Git blob IDs. Original namespaces and wire identity defaults remain. Review those
 defaults before use. No APK, vendor binary or vehicle credentials are supplied.
 Use only an authorized pairing PIN at runtime. Never log credentials.
@@ -32,9 +32,9 @@ receiver implementations. Upstream reports do not establish interoperability of 
   TsRtpStreamer accepts encoded Annex B video and ADTS audio. It does not capture or encode.
 - The generic upstream adapter always returns Unsupported and is excluded. SessionCoordinator
   needs an adapter. No integrated discovery-to-stream lifecycle or proven USB session yet.
-- Device interoperability, credential provisioning, reconnects, latency, sustained throughput,
+- Device interoperability, on-device credential provisioning, radio reconnects, latency, sustained throughput,
   soak stability and security review remain outstanding. Kotlin warns about ServerPort copy visibility.
-- 106 JVM tests passed with loopback enabled on Java 21, including synthetic peers.
+- 109 JVM tests passed with loopback enabled on Java 21, including synthetic peers.
 
 ## Optional Android transports
 
@@ -54,3 +54,25 @@ packets (649,420,800 bytes) in 0.40 seconds inside the timed loop. TS sync,
 packet lengths and sequence continuity across wraparound passed. This measures
 in-memory packetization only. Payloads are synthetic and no network, codec,
 real-time playback or receiver was involved.
+
+## Integrated IP session
+
+Run `PhoneEngine` once on a worker thread. Supply a fresh Route for the selected
+receiver and an authorization callback returning a new Grant or null to decline.
+Route.bind must select the trusted network before connect on multi-network phones.
+Supply only a PIN authorized for this specific peer. Both arrays are consumed and
+zeroed. No credential store or bypass is included. Call close from another thread
+to stop. Keep callbacks short. See engine/test/EngineTest.kt for runnable examples.
+
+Listeners bind before AuthConfirm. The integrated path checks the peer IP and
+rejects bad control envelopes. A TCP connection alone does not prove acceptance.
+Only after confirmation is sent, CONTROL connects and WFD PLAY arrives does
+onStream receive an output handle. Feed H.264 Annex B with microsecond timestamps
+and AAC ADTS only when negotiated. Retire that handle on disconnect. Loss or
+timeout causes up to two fresh negotiations by default with exponential backoff.
+Denial, rejected proof, explicit teardown and cancellation stop retries.
+
+2026-12-13 changes to upstream files add listener peer checks, bounded control history,
+confirmation and TCP routing hooks, and test helper visibility. The independent
+software receiver exercises real loopback sockets, proof verification, forced CONTROL
+loss, reauthentication, RTSP, RTP/UDP and UIBC. This is JVM peer emulation.

@@ -83,6 +83,7 @@ class UibcServer(
     @Volatile private var closed = false
     @Volatile var events = 0; private set
 
+    internal var expectedPeer: InetAddress? = null
     fun start() {
         val listener = ServerSocket()
         listener.reuseAddress = true
@@ -98,6 +99,10 @@ class UibcServer(
         try {
             listener.soTimeout = 60000
             val socket = listener.accept()
+            if (closed || (expectedPeer != null && socket.inetAddress != expectedPeer)) {
+                socket.close()
+                throw IOException("Unexpected peer")
+            }
             client = socket
             onStatus("CONNECTED")
             val parser = UibcParser()

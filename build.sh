@@ -12,8 +12,8 @@ while read -r p; do
 done < dependencies
 sha256sum -c dependencies.sha256
 cp=$(cut -c67- dependencies.sha256 | paste -sd:)
-mapfile -t tests < <(find android -path '*/test/*.kt' | sort)
-kotlinc android/*/src/main/kotlin -cp "$cp" -d build/carlinkpro.jar
+mapfile -t tests < <(find android engine -path '*/test/*.kt' | sort)
+kotlinc android/*/src/main/kotlin engine/main -cp "$cp" -d build/carlinkpro.jar
 kotlinc "${tests[@]}" -cp "build/carlinkpro.jar:$cp" -Xfriend-paths=build/carlinkpro.jar -d build/tests.jar
 classes=()
 for f in "${tests[@]}"; do

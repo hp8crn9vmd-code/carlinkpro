@@ -18,6 +18,7 @@ import java.net.SocketTimeoutException
 object ExperimentalAuthExchange {
     fun run(socket: Socket, host: InetAddress, port: Int, pin: ByteArray, clientId: ByteArray,
             model: String, onAuthenticated: (Inet4Address, ByteArray) -> Unit = { _, key -> key.fill(0) },
+            confirmed: () -> Unit = {},
             bind: (Socket) -> Unit): String {
         var frame: ByteArray? = null
         var reply: ByteArray? = null
@@ -56,6 +57,7 @@ object ExperimentalAuthExchange {
                 finally { cipher.fill(0) }
                 socket.getOutputStream().write(confirm!!)
                 socket.getOutputStream().flush()
+                confirmed()
                 return "$summary; CONFIRM_SENT; tras confirmación=${observeAfterConfirm(socket, input)}"
             }
         } catch (_: SocketTimeoutException) { return "TIMEOUT" }

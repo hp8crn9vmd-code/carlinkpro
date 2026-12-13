@@ -34,7 +34,7 @@ class ExperimentalAuthExchangeTest {
         }
         return coordinate(key.w.affineX) + coordinate(key.w.affineY)
     }
-    private fun peer(socket: Socket, wrongPin: Boolean) {
+    internal fun peer(socket: Socket, wrongPin: Boolean) {
         socket.soTimeout = 3000
         val stream = DataInputStream(socket.getInputStream())
         val header = ByteArray(20); stream.readFully(header)
