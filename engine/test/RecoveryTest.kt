@@ -10,6 +10,33 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RecoveryTest {
+    @Test(timeout = 5000) fun networkLossDuringAuthReacquiresRouteAndIgnoresOldCallbacks() {
+        ServerSocket(0, 2, loop).use { server ->
+            val routes = LinkedBlockingQueue<Route>()
+            val releases = java.util.concurrent.atomic.AtomicInteger()
+            val engine = PhoneEngine({
+                Route(loop, server.localPort).also {
+                    it.onRelease = { releases.incrementAndGet() }
+                    routes.add(it)
+                }
+            }, { grant() }, retries = 1) { fail() }
+            val task = FutureTask { engine.run() }
+            Thread(task).start()
+            try {
+                val first = routes.take()
+                server.accept().use { first.networkLost() }
+                val second = routes.take()
+                server.accept().use {
+                    first.networkLost()
+                    assertFalse(task.isDone)
+                    second.networkLost()
+                }
+                assertEquals(End.LOST, task.get(2, TimeUnit.SECONDS))
+                assertEquals(2, releases.get())
+            } finally { engine.close() }
+        }
+    }
+
     @Test fun encryptedTouchHandlesStreamBoundariesAndTampering() {
         val key = ByteArray(16) { it.toByte() }
         val events = LinkedBlockingQueue<UibcEvent>()

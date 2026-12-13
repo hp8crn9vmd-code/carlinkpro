@@ -3,8 +3,17 @@ set -euo pipefail
 cd "$(dirname "$0")"
 ./verify.sh
 sha256sum -c dependencies.sha256
-if [[ ! -f .deps/android.jar ]]; then
-  curl -fsSL https://repo.maven.apache.org/maven2/org/robolectric/android-all/15-robolectric-12650502/android-all-15-robolectric-12650502.jar -o .deps/android.jar
+api=.deps/api35.jar
+if [[ ! -f $api ]]; then
+    sdk="${ANDROID_HOME:-}/platforms/android-35/android.jar"
+    if [[ -n ${ANDROID_HOME:-} && -f $sdk ]]; then
+        cp "$sdk" "$api.tmp"
+    else
+        curl -fsSL --retry 2 https://dl.google.com/android/repository/platform-35_r02.zip -o .deps/platform.zip
+        echo '0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0  .deps/platform.zip' | sha256sum -c -
+        unzip -p .deps/platform.zip android-35/android.jar > "$api.tmp"
+    fi
+    mv "$api.tmp" "$api"
 fi
-echo "6c0670454f6fcee9f1b17aa393e81d71bf26e7e6ae7c5777ed3924b062191d5b  .deps/android.jar" | sha256sum -c -
-kotlinc device engine/device -Xfriend-paths=build/carlinkpro.jar -cp "build/carlinkpro.jar:.deps/android.jar:$(cut -c67- dependencies.sha256|paste -sd:)" -d build/device.jar
+echo "4566663c3876e022b4fa4ced8c8697c4ab1688267f090114fd92d027b32e619b  $api" | sha256sum -c -
+kotlinc device engine/device -Xfriend-paths=build/carlinkpro.jar -cp "build/carlinkpro.jar:$api:$(cut -c67- dependencies.sha256|paste -sd:)" -d build/device.jar

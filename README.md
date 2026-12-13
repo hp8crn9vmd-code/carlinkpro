@@ -34,14 +34,16 @@ receiver implementations. Upstream reports do not establish interoperability of 
   needs an adapter. PhoneEngine orchestrates the components directly. USB is emulator-tested only.
 - Device interoperability, on-device credential provisioning, radio reconnects, latency, sustained throughput,
   soak stability and security review remain outstanding. Kotlin warns about ServerPort copy visibility.
-- 125 JVM tests passed with loopback enabled on Java 21, including synthetic peers.
+- 126 JVM tests passed with loopback enabled on Java 21, including synthetic peers.
 
 ## Optional Android transports
 
 After the core build, run `./device.sh` to compile `build/device.jar` against
-Android 15 API classes (Robolectric android-all, compile only). Use both jars together.
+the official Android API 35 platform (revision 2). The script checks
+ANDROID_HOME first and otherwise fetches the pinned SDK archive from Google.
+Use both jars together. The Android adapter targets Android 10 and later.
 The device/ prefix is stripped when looking up upstream paths. The six upstream device files
-passed blob verification and compilation only. They provide Bluetooth discovery,
+are integrity checked and compiled separately from the core. They provide Bluetooth discovery,
 GATT inspection and BLE bootstrap, Wi-Fi Direct and access point requests, and an
 experimental USB accessory client. Consumers supply Android Context, platform
 permissions and lifecycle management. No connected-device or radio tests performed.
@@ -68,7 +70,7 @@ Listeners bind before AuthConfirm. The integrated path checks the peer IP and
 rejects bad control envelopes. A TCP connection alone does not prove acceptance.
 Only after confirmation is sent, CONTROL connects and WFD PLAY arrives does
 onStream receive an output handle. Feed H.264 Annex B with microsecond timestamps
-and AAC ADTS only when negotiated. Retire that handle on disconnect. Loss or
+and either AAC ADTS or PCM16 according to the negotiated codec. Retire that handle on disconnect. Loss or
 timeout causes up to two fresh negotiations by default with exponential backoff.
 Denial, rejected proof, explicit teardown and cancellation stop retries.
 
@@ -127,8 +129,7 @@ It does not verify decoding, physical AOA transfers or certification.
   Close both the engine and link when leaving, including during network setup.
   Android permission dialogs and peer selection remain under caller control.
 
-The Android artifact was compiled and inspected, without running Android system
-services. Validate BLE, permission denial, network switches, USB detach/reattach,
+Android framework tests use Robolectric shadows. Validate BLE, permission denial, network switches, USB detach/reattach,
 descriptor cancellation, and radio loss on the target phone and a parked receiver.
 
 ## Stability and playback evidence (2026-12-13)
@@ -254,3 +255,36 @@ has a separate 35 second deadline. Time spent obtaining user approval is
 outside the AUTH deadline. Recovery requests a fresh route and grant within
 the configured retry budget. Test coverage includes a partial response and
 two timed-out connections with one allowed retry.
+
+## Android runtime adapter (2026-12-13)
+
+1. In the consuming app, request user approval for MediaProjection and run
+   the Android-required mediaProjection foreground service. Follow the OS
+   requirements for FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PROJECTION
+   and the user-visible notification. Use a fresh consent token each time.
+   Playback capture is off by default. It requires RECORD_AUDIO approval
+   and respects the source app's capture policy.
+2. Construct `AndroidProjection` with the approved projection, density,
+   playback choice and error callback. Call its blocking `run` on a worker
+   with the route factory, grant provider and optional SessionOptions. Close
+   the projection and WirelessLink on cancellation. The adapter owns a single
+   VirtualDisplay and replaces its Surface on reconnect. Codec output uses
+   H.264 Annex B plus negotiated AAC or LPCM. Input events are passed to
+   onInput for the application's own UI policy. No global input injection.
+3. For protected storage, `AndroidTrust(context, recordAlias)` opens an
+   existing AES-GCM Android Keystore key. Its authorize method passes the
+   existing EC signing handle to the approval callback. Return a Provision
+   using that handle after authorization. The caller manages key enrollment,
+   invalidation and revocation. Trust records live under noBackupFilesDir.
+4. The active network watcher invalidates a lost route and stops on release.
+   Tests confirm a stale loss callback cannot end the next attempt.
+
+Run `./build.sh && ./device.sh && ./android-test.sh && ./dex-check.sh`.
+The last two checks also require unzip. Test dependencies are pinned in
+integration/robolectric.lock. The Java module opening applies only to
+Robolectric's file descriptor shadow. Six Android 15 framework tests passed
+for routing before approval, denied permissions, simulated USB open and
+close, absent keys, media formats and projection revocation. D8 8.7.18
+converted the libraries plus Kotlin and coroutines to API 29 DEX. These
+checks do not execute a vendor codec, real capture, device Keystore, physical
+USB transfers or BLE handoff.

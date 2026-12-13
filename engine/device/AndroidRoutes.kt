@@ -11,6 +11,8 @@ import java.io.*
 import java.net.Inet4Address
 import java.util.concurrent.*
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
 import org.aionlink.bluetooth.*
 import org.aionlink.iccoa.*
 import org.aionlink.wifi.*
@@ -43,6 +45,8 @@ class WirelessLink(
     private val wifi = P2pConnector(context)
     private val ble = BleNegotiator(context)
     private val closed = AtomicBoolean()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var selectedRoute: Route? = null
     val network get() = wifi.state
     val bootstrap get() = ble.state
 
@@ -53,7 +57,13 @@ class WirelessLink(
         fun selected() {
             try {
                 val route = wifi.sessionRoute(accessPointPeer) ?: throw IOException("Unverified network")
-                result.complete(route)
+                val watcher = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                    network.first { it.stage != NetworkStage.CONNECTED }
+                    route.networkLost()
+                }
+                route.onRelease = { watcher.cancel() }
+                selectedRoute = route
+                if (!result.complete(route)) route.close()
             } catch (e: Exception) { fail(e) }
         }
         val monitor = object : Runnable {
@@ -106,6 +116,12 @@ class WirelessLink(
     }
 
     override fun close() {
-        if (closed.compareAndSet(false, true)) main.post { ble.cancel(); wifi.stop() }
+        if (closed.compareAndSet(false, true)) main.post {
+            selectedRoute?.networkLost()
+            selectedRoute = null
+            scope.cancel()
+            ble.cancel()
+            wifi.stop()
+        }
     }
 }

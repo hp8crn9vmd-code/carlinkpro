@@ -35,7 +35,13 @@ class Grant(val pin: ByteArray, val clientId: ByteArray, val model: String) : Au
 
 open class Route(val peer: Inet4Address, val port: Int = 57209, val bind: (Socket) -> Unit = {}) : AutoCloseable {
     init { require(port in 1..65535 && !peer.isAnyLocalAddress && !peer.isMulticastAddress) }
-    internal open fun prepare(lost: () -> Unit) {}
+    private val unavailable = CompletableFuture<Unit>()
+    private val closed = AtomicBoolean()
+    internal var onRelease: () -> Unit = {}
+    internal fun networkLost() { unavailable.complete(Unit) }
+    internal open fun prepare(lost: () -> Unit) {
+        unavailable.thenRun { if (!closed.get()) lost() }
+    }
     internal open fun localPort(port: Int) = port
     internal open fun bound(port: Int, actual: Int) {}
     internal open fun authenticate(socket: Socket, grant: Grant, listen: (Inet4Address, ByteArray) -> Unit,
@@ -53,7 +59,7 @@ open class Route(val peer: Inet4Address, val port: Int = 57209, val bind: (Socke
         }
     }
     internal open fun configure(source: WfdSource) {}
-    override fun close() {}
+    override fun close() { if (closed.compareAndSet(false, true)) onRelease() }
 }
 
 enum class End { CANCELLED, DENIED, REJECTED, PAIR_AGAIN_REQUIRED, APPROVAL_REQUIRED, INVALID, DISCONNECTED, LOST, TIMEOUT, LOCAL_ERROR }
@@ -62,6 +68,7 @@ enum class Phase { CONNECTING, CONFIRMED_SENT, CONTROL, PLAYING }
 /** Encoded input only. Calls block on transport backpressure. Discard after the session ends. */
 class Stream internal constructor(val mode: WfdVideoMode, val aac: Boolean, val lpcm: Boolean,
                                   private val mux: TsRtpStreamer, private val active: () -> Boolean) {
+    val isActive: Boolean get() = active()
     fun video(annexB: ByteArray, ptsUs: Long, keyframe: Boolean) {
         check(active())
         mux.onAccessUnit(annexB, ptsUs, keyframe)
@@ -159,7 +166,9 @@ class PhoneEngine(
         }
         fun connect(): End {
             onPhase(Phase.CONNECTING)
+            if (end.isDone) return end.get()
             link = own(route())
+            if (end.isDone) return end.get()
             val result = (authorize(link) ?: return End.DENIED).use { grant ->
                 grant.offer = options.offer
                 binding = grant.binding
