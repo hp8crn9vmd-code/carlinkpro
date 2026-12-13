@@ -45,3 +45,12 @@ passed blob verification and compilation only. They provide Bluetooth discovery,
 GATT inspection and BLE bootstrap, Wi-Fi Direct and access point requests, and an
 experimental USB accessory client. Consumers supply Android Context, platform
 permissions and lifecycle management. No connected-device or radio tests performed.
+
+## Media stress check
+
+Run `kotlinc -J-Xmx256m -cp build/carlinkpro.jar -script media-check.kts`.
+One local run packetized 36,000 synthetic video/audio pairs into 519,600 RTP
+packets (649,420,800 bytes) in 0.40 seconds inside the timed loop. TS sync,
+packet lengths and sequence continuity across wraparound passed. This measures
+in-memory packetization only. Payloads are synthetic and no network, codec,
+real-time playback or receiver was involved.
