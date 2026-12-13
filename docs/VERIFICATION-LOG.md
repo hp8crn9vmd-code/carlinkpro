@@ -19,6 +19,13 @@
 
 ## New execution records
 
+### QA-03 — Dependency verification, completed 2026-12-13 UTC
+
+- Candidate `1c641a0a5893d9525e56fbc46b4e3844ccd3cd30`, [completed Actions run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49127679081), job 151123176206. Ubuntu 24.04, existing pinned toolchain and unchanged dependency locks. Warm Actions cache restored successfully and SHA-256/offline completeness checks passed. Prior QA-02 cold-cache build evidence remains applicable.
+- Commands: python3 tests/test_dependency_cache.py (6/6); python3 tests/test_dependency_rate_limit.py (3/3). Real curl against controlled loopback HTTPS: 429, 429, 200 recovered with verified dependency; six 429 responses exhausted retry budget and left no partial file; recovery with invalid SHA-256 was rejected. Retry-After spacing assertions passed. No external rate-limit traffic generated. This proves tested retry behavior, not permanent availability of third-party servers.
+- Full regression passed: 129 JVM (reference and candidate), 6 Android, 14 SDK; both JARs and AAR match; decoded audio/video match. Original guard 107/107. Candidate changed only CI and added test/docs; no runtime code, dependency versions, credential or engine changes. QA-02 and manual artifact upload steps were conditionally skipped by design, not counted as new passes; QA-02 was previously independently accepted.
+- QA-03 PASS. Next: QA-04 artifact integrity. No production release or physical validation claimed.
+
 ### QA-02 — Reproducible build, 2026-12-13 UTC
 
 - Candidate `fe9f170f035c7403393c5893c2986b70f5861c8f`, [completed Actions run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49126400989), job 151119057384. Three independent Git archives, first cold dependency cache, second and third isolated copies of verified dependencies. JDK 21, Kotlin CLI 2.1.20, API 35 r02. Command: bash tests/qa02-reproducible-build.sh.
