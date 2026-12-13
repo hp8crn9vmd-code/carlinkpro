@@ -34,7 +34,7 @@ receiver implementations. Upstream reports do not establish interoperability of 
   needs an adapter. PhoneEngine orchestrates the components directly. USB is emulator-tested only.
 - Device interoperability, on-device credential provisioning, radio reconnects, latency, sustained throughput,
   soak stability and security review remain outstanding. Kotlin warns about ServerPort copy visibility.
-- 126 JVM tests passed with loopback enabled on Java 21, including synthetic peers.
+- 129 JVM tests passed with loopback enabled on Java 21, including synthetic peers.
 
 ## Optional Android transports
 
@@ -288,3 +288,18 @@ close, absent keys, media formats and projection revocation. D8 8.7.18
 converted the libraries plus Kotlin and coroutines to API 29 DEX. These
 checks do not execute a vendor codec, real capture, device Keystore, physical
 USB transfers or BLE handoff.
+
+## Authentication and detach ordering (2026-12-13)
+
+A receiver that sent an invalid proof and immediately closed USB could cause
+the engine to report LOST and retry. The regression failed on the earlier
+build. A completed rejection now takes priority over concurrent EOF. Invalid
+channel assignments, unknown services and malformed mux records terminate as
+INVALID. Detaching without a response remains recoverable.
+
+The patched build passed 129 JVM tests and 20 repetitions of the six USB
+tests (120 executions, including 160 immediate-detach rejection trials).
+All six Robolectric tests and D8 conversion passed. The independent receiver
+passed 100 timed trusted sessions after warmup with median 11.26 ms and
+p95 21.32 ms to stream callback on local pipes. JVM descriptors stayed at
+18 and no named session workers remained. Physical validation is outstanding.

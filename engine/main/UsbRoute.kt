@@ -23,7 +23,7 @@ class UsbRoute(input: InputStream, private val output: OutputStream,
     private val assigned = ConcurrentHashMap.newKeySet<Int>()
     private val ready = CompletableFuture<Unit>()
     private val response = CompletableFuture<ByteArray>()
-    private lateinit var lost: () -> Unit
+    private lateinit var lost: (End) -> Unit
     @Volatile private var announced = false
     private var authChannel = 0
     private var rtpOffered = false
@@ -44,7 +44,7 @@ class UsbRoute(input: InputStream, private val output: OutputStream,
 
     private fun allocate(): Int = (240 downTo 2).first { allocated.add(it) }
 
-    override fun prepare(lost: () -> Unit) {
+    override fun prepare(lost: (End) -> Unit) {
         this.lost = lost
         for (port in listOf(7236, 4321)) {
             val (header, body) = UsbChannelStartup.request(port)
@@ -66,12 +66,16 @@ class UsbRoute(input: InputStream, private val output: OutputStream,
                             require(size in 20..20 + ExperimentalAuthWire.MAX_BODY)
                             require(response.complete(bytes))
                         }
-                        else -> (sockets[channel] ?: throw IOException("Unknown channel"))
+                        else -> (sockets[channel] ?: throw IllegalArgumentException("Unknown channel"))
                             .getOutputStream().write(bytes, 0, size)
                     }
                 }
+            } catch (_: IllegalArgumentException) {
+                if (!closed.get()) { lost(End.INVALID); close() }
+            } catch (_: IOException) {
+                if (!closed.get()) { lost(End.LOST); close() }
             } catch (_: Exception) {
-                if (!closed.get()) { lost(); close() }
+                if (!closed.get()) { lost(End.LOCAL_ERROR); close() }
             }
         }
     }
@@ -91,7 +95,7 @@ class UsbRoute(input: InputStream, private val output: OutputStream,
                         control(port, authChannel, 2, type)
                     }
                     15550 -> { require(type == 2 && !rtpOffered); rtpOffered = true }
-                    else -> throw IOException("Unsupported service")
+                    else -> throw IllegalArgumentException("Unsupported service")
                 }
                 if (authChannel != 0 && rtpOffered) ready.complete(Unit)
             }
@@ -106,7 +110,7 @@ class UsbRoute(input: InputStream, private val output: OutputStream,
                 require(sockets.containsKey(channel))
                 sockets[channel]?.close()
             }
-            else -> throw IOException("Invalid channel role")
+            else -> throw IllegalArgumentException("Invalid channel role")
         }
     }
 
@@ -133,7 +137,7 @@ class UsbRoute(input: InputStream, private val output: OutputStream,
                     }
                 }
             } catch (_: IOException) {
-                if (!closed.get() && !socket.isClosed) lost()
+                if (!closed.get() && !socket.isClosed) lost(End.LOST)
             } finally { socket.close() }
         }
     }

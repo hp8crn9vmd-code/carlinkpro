@@ -39,8 +39,8 @@ open class Route(val peer: Inet4Address, val port: Int = 57209, val bind: (Socke
     private val closed = AtomicBoolean()
     internal var onRelease: () -> Unit = {}
     internal fun networkLost() { unavailable.complete(Unit) }
-    internal open fun prepare(lost: () -> Unit) {
-        unavailable.thenRun { if (!closed.get()) lost() }
+    internal open fun prepare(lost: (End) -> Unit) {
+        unavailable.thenRun { if (!closed.get()) lost(End.LOST) }
     }
     internal open fun localPort(port: Int) = port
     internal open fun bound(port: Int, actual: Int) {}
@@ -182,13 +182,16 @@ class PhoneEngine(
                 }
                 watchdog.schedule(timeout, options.authTimeoutMillis)
                 try {
-                    link.prepare { finish(End.LOST) }
+                    link.prepare { finish(it) }
                     if (end.isDone) return end.get()
                     link.authenticate(auth, grant, { local, key ->
                         try { listen(local, key) } finally { key.fill(0) }
                     }, { watchdog.cancel(); advance(sent = true) })
                 } finally { watchdog.cancel() }
             }
+            // A final AUTH frame and transport EOF may be delivered concurrently.
+            // Never turn a validated denial or malformed reply into an automatic retry.
+            if (result != null && result != End.LOST && result != End.TIMEOUT) return result
             if (end.isDone) return end.get()
             if (result != null) return result
             if (!playing.await(options.playTimeoutMillis, TimeUnit.MILLISECONDS)) finish(End.TIMEOUT)

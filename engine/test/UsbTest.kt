@@ -16,6 +16,8 @@ private class Accessory(private val wire: Socket) {
     private val pending = mutableMapOf<Int, ArrayDeque<ByteArray>>()
     var rtp = 0
 
+    fun detach() = wire.shutdownOutput()
+
     fun send(id: Int, data: ByteArray) {
         output.writeInt(id)
         output.writeInt(data.size)
@@ -123,10 +125,40 @@ class UsbTest {
         assertEquals(End.CANCELLED, task.get(2, TimeUnit.SECONDS))
     }
 
+    @Test(timeout = 12000) fun rejectedProofWinsOverImmediateDetach() {
+        repeat(8) {
+            fixture { peer, streams, _, task ->
+                peer.control(57209, -1, 1, 1)
+                peer.control(15550, -1, 1, 2)
+                val auth = peer.expect(57209, 2, 1)
+                peer.channel(auth).use { ExperimentalAuthExchangeTest().peer(it, true) }
+                peer.detach()
+                assertEquals(End.REJECTED, task.get(3, TimeUnit.SECONDS))
+                assertTrue(streams.isEmpty())
+            }
+        }
+    }
+
     @Test(timeout = 7000) fun noPreAuthForwarding() = fixture { peer, streams, _, task ->
         peer.control(57219, 3, 2, 1)
-        assertEquals(End.LOST, task.get(3, TimeUnit.SECONDS))
+        assertEquals(End.INVALID, task.get(3, TimeUnit.SECONDS))
         assertTrue(streams.isEmpty())
+    }
+
+    @Test(timeout = 7000) fun unsupportedOrDuplicateServicesAreNotRetried() {
+        fixture { peer, _, _, task ->
+            peer.control(80, -1, 1, 1)
+            assertEquals(End.INVALID, task.get(2, TimeUnit.SECONDS))
+        }
+        fixture { peer, _, _, task ->
+            repeat(2) { peer.control(57209, -1, 1, 1) }
+            assertEquals(End.INVALID, task.get(2, TimeUnit.SECONDS))
+        }
+    }
+
+    @Test(timeout = 7000) fun unframedDetachRemainsRecoverable() = fixture { peer, _, _, task ->
+        peer.detach()
+        assertEquals(End.LOST, task.get(3, TimeUnit.SECONDS))
     }
 
     @Test(timeout = 7000) fun cancelWhileWaitingForChannels() = fixture { _, _, engine, task ->
