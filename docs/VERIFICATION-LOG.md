@@ -19,6 +19,11 @@
 
 ## New execution records
 
+### QA-08 — Synthetic authentication accepted, 2026-12-13 UTC
+
+- Candidate `faa966aaecc420336d4b97e13b0deb3ef172c598`; [completed Actions run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49134809507), job 151145992914. 18 synthetic peer proof, denial, malformed, tamper and replay cases passed; full existing engine regression (129 JVM), Android (6), SDK (14) and pairing-store tests passed. Existing pairing-store suite covers expiry, denial, identity substitution, transport binding, tampered records and single-use grants.
+- No physical vehicle or OEM credential verification. No runtime or digest changes; no new release. Conditional QA steps and manual upload skipped as configured. QA-08 PASS; P01 4/5; overall 8/42. Next QA-09.
+
 ### QA-07 — Handshake matrix, completed 2026-12-13 UTC
 
 - Candidate `60c85bc6604d779ee9620052b05f768249c411f7`; [completed Actions run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49132141782), job 151137482097. Four transport state matrices passed; eight synthetic USB/IP version negotiation cases passed (1793, USB-only 1281, and rejected values); real loopback silent-peer engine timeout passed. Full existing SDK regression and original-file guard passed.
