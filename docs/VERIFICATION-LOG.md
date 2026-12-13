@@ -19,6 +19,11 @@
 
 ## New execution records
 
+### QA-06 — Protocol fuzzing, completed 2026-12-13 UTC
+
+- Candidate `49033cc008d8b103366b402680e3ef28a3cc457f`; [completed Actions run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49129991676), job 151130591617. Seed 20261213, attempted 100,000; passed 100,000; failed 0. Valid UCar, malformed UCar, USB mux, protobuf and UIBC each passed 20,000 cases. JVM heap cap and execution timeout enforced by harness. Full existing SDK regression and original-file guard passed.
+- Bounded local synthetic parser testing only, not exhaustive verification or physical interoperability. QA-02, QA-04, QA-05 and manual upload conditionally skipped, not counted as new passes. Only additive tests/docs and CI wiring changed; QA-06 PASS. Next QA-07.
+
 ### QA-05 — Protocol encoding, completed 2026-12-13 UTC
 
 - Candidate `1026545cc3ab6a5efc9cee48944120f7012bbc6d`; [completed Actions run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49129337734), job 151128467908. Synthetic golden UCar headers, CRC, proto3, unknown fields and USB mux passed. 90 concatenated round-trip cases passed. Full existing SDK regression and original-file guard passed.

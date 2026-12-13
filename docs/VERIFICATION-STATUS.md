@@ -4,18 +4,18 @@
 
 ## Checkpoint
 
-- Current reviewed source: `1026545cc3ab6a5efc9cee48944120f7012bbc6d`; pinned original: `597c760716a746c8a21e1068feed6c5d19371835` (107 files).
+- Current reviewed source: `49033cc008d8b103366b402680e3ef28a3cc457f`; pinned original: `597c760716a746c8a21e1068feed6c5d19371835` (107 files).
 - Existing evidence: Pre-merge verification passed: 129 JVM, 6 Android, 14 SDK; baseline engine/device JAR and AAR hashes match; decoded audio/video matches. Subsequent [main rerun](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49124856417) passed.
 - [Pre-merge run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123017524) | [Main run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123565601)
 - ICCOA: use pinned independent C receiver and native IP/BLE simulations; AAC/PCM negotiated; disposable trust fixtures only. No public release existed at last review.
-- New roadmap acceptance: **5/38 software, 0/4 physical; 5/42 total**. P00 completed; next: P01 / QA-06.
+- New roadmap acceptance: **6/38 software, 0/4 physical; 6/42 total**. P00 completed; next: P01 / QA-07.
 
 ## Phase dashboard
 
 | Phase | Status | Passed / planned |
 |---|---|---|
 | P00 Baseline and scope | PASS | 4/4 |
-| P01 Protocol and trust | IN_PROGRESS | 1/5 |
+| P01 Protocol and trust | IN_PROGRESS | 2/5 |
 | P02 Transport and discovery | NOT_RUN | 0/4 |
 | P03 Media, display and input | NOT_RUN | 0/9 |
 | P04 Recovery and performance | NOT_RUN | 0/8 |
@@ -33,7 +33,7 @@ Status values: NOT_RUN, IN_PROGRESS, PASS, FAIL, BLOCKED, N/A (approved only). U
 | QA-03 | P00 | Dependency verification | PASS | [Controlled HTTPS, warm cache, offline hashes and regression](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49127679081) |
 | QA-04 | P00 | Artifact integrity | PASS | [Independent package and stage verification](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49128452910) |
 | QA-05 | P01 | Protocol encoding | PASS | [Golden vectors and 90 round-trip cases; full regression](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49129337734) |
-| QA-06 | P01 | Protocol fuzzing | NOT_RUN | — |
+| QA-06 | P01 | Protocol fuzzing | PASS | [100,000/100,000 seeded cases and full regression](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49129991676) |
 | QA-07 | P01 | Handshake matrix | NOT_RUN | — |
 | QA-08 | P01 | Authentication | NOT_RUN | — |
 | QA-09 | P01 | Encryption | NOT_RUN | — |
