@@ -4,11 +4,11 @@
 
 ## Checkpoint
 
-- Current reviewed source: `cbc06984e19c01f3563528eba9a29652f8c77b1c`; pinned original: `597c760716a746c8a21e1068feed6c5d19371835` (107 files).
+- Current reviewed source: `0547de407f50da1a65640b41c41c73ee4d1e2963`; pinned original: `597c760716a746c8a21e1068feed6c5d19371835` (107 files).
 - Existing evidence: Pre-merge verification passed: 129 JVM, 6 Android, 14 SDK; baseline engine/device JAR and AAR hashes match; decoded audio/video matches. Subsequent [main rerun](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49124856417) passed.
 - [Pre-merge run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123017524) | [Main run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123565601)
 - ICCOA: use pinned independent C receiver and native IP/BLE simulations; AAC/PCM negotiated; disposable trust fixtures only. No public release existed at last review.
-- New roadmap acceptance: **11/38 software, 0/4 physical; 11/42 total**. QA-11 authorized local USB debugging relay verified. Next: P02 / QA-12.
+- New roadmap acceptance: **12/38 software, 0/4 physical; 12/42 total**. QA-12 wireless debugging relay recovery verified at simulated scope. Next: P02 / QA-13.
 
 ## Phase dashboard
 
@@ -16,7 +16,7 @@
 |---|---|---|
 | P00 Baseline and scope | PASS | 4/4 |
 | P01 Protocol and trust | PASS | 5/5 |
-| P02 Transport and discovery | IN_PROGRESS | 2/4 |
+| P02 Transport and discovery | IN_PROGRESS | 3/4 |
 | P03 Media, display and input | NOT_RUN | 0/9 |
 | P04 Recovery and performance | NOT_RUN | 0/8 |
 | P05 Application integration and release readiness | NOT_RUN | 0/8 |
@@ -39,7 +39,7 @@ Status values: NOT_RUN, IN_PROGRESS, PASS, FAIL, BLOCKED, N/A (approved only). U
 | QA-09 | P01 | Encryption | PASS | [112 round trips, 808 invalid-envelope rejections, AES-GCM/HKDF vectors](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49135966470); envelope alone does not prevent replay. |
 | QA-10 | P02 | USB transport | PASS | [13 mux cases, 15 USB route cases, blocked-read cancellation and Android accessory lifecycle](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49138067019); simulated only. |
 | QA-11 | P02 | USB debugging | PASS | [6 argument rejections, 3 unavailable-tunnel retry matrices and 10 relay lifecycle cases](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49139863334); local simulation only. |
-| QA-12 | P02 | Wireless debugging | NOT_RUN | — |
+| QA-12 | P02 | Wireless debugging | PASS | [19 relay matrix cases and 6 loss/reconnect cases](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49152582364); simulated local relay only. |
 | QA-13 | P02 | Native wireless | NOT_RUN | — |
 | QA-14 | P03 | Display matrix | NOT_RUN | — |
 | QA-15 | P03 | Video integrity | NOT_RUN | — |

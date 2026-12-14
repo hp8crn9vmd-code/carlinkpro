@@ -19,6 +19,11 @@
 
 ## New execution records
 
+### QA-12 — Wireless debugging relay recovery, 2026-12-13 UTC
+
+- Candidate `0547de407f50da1a65640b41c41c73ee4d1e2963`, [successful run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49152582364), job 151202631303. Six invalid argument rejections, three unavailable-tunnel retry matrices, ten protocol-specific relay lifecycle cases and six partial-frame loss, fresh reconnection and retry exhaustion cases passed (25/25). Exact LOST retry events, terminal reasons and EOF cleanup verified. Existing regression passed (129 JVM, 6 Android, 14 SDK). Original guard and pinned artifact checks passed. Conditional gates not executed are not counted again.
+- Local simulated TCP relay interruption only: no physical wireless ADB, radio, phone or vehicle verification. No production runtime or artifact digest changes; no new release. QA-12 PASS; P02 3/4; total 12/42. Next independent gate QA-13.
+
 ### QA-11 — Authorized USB debugging relay, 2026-12-13 UTC
 
 - Candidate `cbc06984e19c01f3563528eba9a29652f8c77b1c`, [successful run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49139863334), job 151162032137. Six invalid argument rejections, three unavailable-tunnel retry matrices and ten protocol-specific localhost relay cases passed (authorization denial, fragmented invalid-service and cancellation). Existing full regression passed (129 JVM, 6 Android, 14 SDK). Original guard and pinned artifact verification passed. Conditional gates not executed are not counted again.
