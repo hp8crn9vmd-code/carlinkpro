@@ -4,11 +4,11 @@
 
 ## Checkpoint
 
-- Current reviewed source: `289821b9c7bd3cfaa2fff44aab4002b9abc49062`; pinned original: `597c760716a746c8a21e1068feed6c5d19371835` (107 files).
+- Current reviewed source: `0d28d933526c57dede9bfd00a49c1611709bde01`; pinned original: `597c760716a746c8a21e1068feed6c5d19371835` (107 files).
 - Existing evidence: Pre-merge verification passed: 129 JVM, 6 Android, 14 SDK; baseline engine/device JAR and AAR hashes match; decoded audio/video matches. Subsequent [main rerun](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49124856417) passed.
 - [Pre-merge run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123017524) | [Main run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123565601)
 - ICCOA: use pinned independent C receiver and native IP/BLE simulations; AAC/PCM negotiated; disposable trust fixtures only. No public release existed at last review.
-- New roadmap acceptance: **13/38 software, 0/4 physical; 13/42 total**. P02 completed at simulated transport scope. Next: P03 / QA-14.
+- New roadmap acceptance: **14/38 software, 0/4 physical; 14/42 total**. QA-14 display negotiation verified at simulated scope with limitations. Next: P03 / QA-15.
 
 ## Phase dashboard
 
@@ -17,7 +17,7 @@
 | P00 Baseline and scope | PASS | 4/4 |
 | P01 Protocol and trust | PASS | 5/5 |
 | P02 Transport and discovery | PASS | 4/4 |
-| P03 Media, display and input | NOT_RUN | 0/9 |
+| P03 Media, display and input | IN_PROGRESS | 1/9 |
 | P04 Recovery and performance | NOT_RUN | 0/8 |
 | P05 Application integration and release readiness | NOT_RUN | 0/8 |
 | P06 Physical validation and stable qualification | NOT_RUN | 0/4 |
@@ -41,7 +41,7 @@ Status values: NOT_RUN, IN_PROGRESS, PASS, FAIL, BLOCKED, N/A (approved only). U
 | QA-11 | P02 | USB debugging | PASS | [6 argument rejections, 3 unavailable-tunnel retry matrices and 10 relay lifecycle cases](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49139863334); local simulation only. |
 | QA-12 | P02 | Wireless debugging | PASS | [19 relay matrix cases and 6 loss/reconnect cases](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49152582364); simulated local relay only. |
 | QA-13 | P02 | Native wireless | PASS | [8 BLE payload, 16 incomplete/invalid endpoint, 8 route selection, 6 native IP cases and BLE candidate evidence](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49211838513); simulated only. |
-| QA-14 | P03 | Display matrix | NOT_RUN | — |
+| QA-14 | P03 | Display matrix | PASS | [108 policy, 11 fallback/rejection and 36 RTSP negotiation cases](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49212835792); simulated negotiation only; native rendering and live rotation not established. |
 | QA-15 | P03 | Video integrity | NOT_RUN | — |
 | QA-16 | P03 | Frame pacing | NOT_RUN | — |
 | QA-17 | P03 | Bitrate control | NOT_RUN | — |

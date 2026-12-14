@@ -19,6 +19,11 @@
 
 ## New execution records
 
+### QA-14 — Display negotiation and orientation matrix, 2026-12-14 UTC
+
+- Candidate `0d28d933526c57dede9bfd00a49c1611709bde01`, [successful run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49212835792), job 151396309651: 108/108 display and CEA/custom target policy cases, 11/11 unsupported capability/fallback/malformed display cases, 36/36 RTSP M1-M7 negotiation cases. Existing regression passed (129 JVM, 6 Android, 14 SDK). Original guard and pinned artifact checks passed.
+- Reported native display metadata and custom target helper do not imply live native-size output; engine publishes the negotiated CEA mode. Fresh sessions tested, in-session rotation not established. No physical encoding, rendering, full-screen or vehicle compatibility claim. No runtime change or new release. QA-14 PASS at negotiation scope; P03 1/9; total 14/42. Next independent gate QA-15.
+
 ### QA-13 — Native wireless transport and discovery, 2026-12-14 UTC
 
 - Candidate `289821b9c7bd3cfaa2fff44aab4002b9abc49062`, [successful run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49211838513), job 151393105044: 8/8 BLE bootstrap payloads, 16/16 incomplete/invalid endpoint cases, 8/8 route selection/ambiguity/loss cases, competing BLE observations and nonconnectable update, 6/6 native IP loss/timeout, retry budget and release cases. Existing regression (129 JVM, 6 Android, 14 SDK) passed; includes native receiver auth/control/media/touch fixture. Original guard and pinned artifact checks passed.
