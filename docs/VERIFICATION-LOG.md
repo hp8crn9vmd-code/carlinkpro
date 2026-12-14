@@ -19,6 +19,11 @@
 
 ## New execution records
 
+### QA-13 — Native wireless transport and discovery, 2026-12-14 UTC
+
+- Candidate `289821b9c7bd3cfaa2fff44aab4002b9abc49062`, [successful run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49211838513), job 151393105044: 8/8 BLE bootstrap payloads, 16/16 incomplete/invalid endpoint cases, 8/8 route selection/ambiguity/loss cases, competing BLE observations and nonconnectable update, 6/6 native IP loss/timeout, retry budget and release cases. Existing regression (129 JVM, 6 Android, 14 SDK) passed; includes native receiver auth/control/media/touch fixture. Original guard and pinned artifact checks passed.
+- Synthetic BLE metadata and local native IP simulation only; no physical GATT, radio, phone or vehicle interoperability. No production runtime or artifact digest changes and no new release. QA-13 PASS at simulated scope; P02 4/4, total 13/42; next QA-14.
+
 ### QA-12 — Wireless debugging relay recovery, 2026-12-13 UTC
 
 - Candidate `0547de407f50da1a65640b41c41c73ee4d1e2963`, [successful run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49152582364), job 151202631303. Six invalid argument rejections, three unavailable-tunnel retry matrices, ten protocol-specific relay lifecycle cases and six partial-frame loss, fresh reconnection and retry exhaustion cases passed (25/25). Exact LOST retry events, terminal reasons and EOF cleanup verified. Existing regression passed (129 JVM, 6 Android, 14 SDK). Original guard and pinned artifact checks passed. Conditional gates not executed are not counted again.
