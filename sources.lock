@@ -2,7 +2,7 @@
 51a7575f73e7c59af66324deed4fa927dfcbf5cf android/core/src/main/kotlin/org/aionlink/core/Session.kt
 062dfec34be4d4e118bb7ac9bac40a7d9556cf12 android/core/src/test/kotlin/org/aionlink/core/BackgroundHandoffTest.kt
 d35712788c9c1ecdb9b0018e0fba7381011d3d68 android/core/src/test/kotlin/org/aionlink/core/SessionTest.kt
-1e304fe4576aab26acbc937c7cee45df5808493d android/projection/src/main/kotlin/org/aionlink/projection/TsRtpStreamer.kt
+96a8f01f7642f1ad1b9a71e87d1e5e72b3d460d6 android/projection/src/main/kotlin/org/aionlink/projection/TsRtpStreamer.kt
 cddd6941870154a6f148126cc0b2847d7489a7a5 android/projection/src/main/kotlin/org/aionlink/projection/Uibc.kt
 4e48cdaec333a67267ce4d82e6f01df91bbbe5f8 android/projection/src/main/kotlin/org/aionlink/projection/WfdFormats.kt
 b3d69723317c9233821e9d631eacad1e0e3f5f01 android/projection/src/main/kotlin/org/aionlink/projection/WfdSource.kt
@@ -20,7 +20,7 @@ af8717cd95464a27c7d634d1cda61b58eb79bacc android/protocol-iccoa/src/main/kotlin/
 e6b850d0fe1d6311813228d85c8ab9f80cdffcd3 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/GattInspection.kt
 4eb96c2478903f03c8b3ad1c4ec3c53258714fbf android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/NormalLinkReadiness.kt
 3aca29399dbd61636f7db4950c7c349f646d3ade android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/PlatformP2pAddress.kt
-6c4cb5c7de9c2ab40c0af79a5d6b80012b0185c1 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/UCarFrameReader.kt
+67f4f78163906aaa7f1017ab694740e8c8c5cbf6 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/UCarFrameReader.kt
 220e984768344b1173d2645dc1a6fca3632931fe android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/UCarFrameWriter.kt
 293921c7d7ace0019cd607e53b8f6ae5519cc728 android/protocol-iccoa/src/main/kotlin/org/aionlink/iccoa/UsbMux.kt
 99ecb59d93cec59d91228efa591636346f98b385 android/protocol-iccoa/src/test/kotlin/org/aionlink/iccoa/BleBootstrapTest.kt

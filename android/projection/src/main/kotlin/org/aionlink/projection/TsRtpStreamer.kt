@@ -22,13 +22,20 @@ class TsRtpStreamer(
         const val AUDIO_PID = 0x1100
         const val TS_PER_RTP = 7
         private const val PTS_DELAY_90K = 9000L // 100 ms between PCR and PTS for the sink's buffer.
+        private const val RTP_HEADER = 12
+        private const val PES_HEADER = 14
+        private const val PCR_FIELD = 7
+
+        // MSB-first CRC-32/MPEG-2 (polynomial 0x04C11DB7), one table lookup per byte.
+        private val CRC32_TABLE = IntArray(256) { n ->
+            var crc = n shl 24
+            repeat(8) { crc = if (crc and Int.MIN_VALUE != 0) (crc shl 1) xor 0x04C11DB7 else crc shl 1 }
+            crc
+        }
 
         fun crc32Mpeg(data: ByteArray, from: Int, to: Int): Int {
             var crc = -1
-            for (i in from until to) {
-                crc = crc xor ((data[i].toInt() and 255) shl 24)
-                repeat(8) { crc = if (crc and Int.MIN_VALUE != 0) (crc shl 1) xor 0x04C11DB7 else crc shl 1 }
-            }
+            for (i in from until to) crc = (crc shl 8) xor CRC32_TABLE[((crc ushr 24) xor data[i].toInt()) and 255]
             return crc
         }
 
@@ -55,10 +62,14 @@ class TsRtpStreamer(
     private val continuity = IntArray(0x2000)
     private val ssrcValue = ssrc
     private var rtpSequence = java.security.SecureRandom().nextInt(65536)
-    private val pendingTs = ByteArrayOutputStream()
+    // TS packets are written straight into the next RTP datagram: no per-packet or per-PES copies.
+    private var datagram = ByteArray(RTP_HEADER + TS_PER_RTP * TS_SIZE)
     private var pendingCount = 0
     private var lastRtpTimestamp = 0L
     private var frames = 0L
+    private val pesHeader = ByteArray(PES_HEADER)
+    private var patSection: ByteArray? = null
+    private var pmtSection: ByteArray? = null
     var datagramsSent = 0L; private set
     var accessUnits = 0L; private set
     var audioFrames = 0L; private set
@@ -66,7 +77,7 @@ class TsRtpStreamer(
     /** [annexB] holds a complete access unit with start codes; SPS/PPS must precede keyframes. */
     @Synchronized fun onAccessUnit(annexB: ByteArray, ptsUs: Long, keyframe: Boolean) {
         lastRtpTimestamp = ptsUs * 90 / 1000
-        if (keyframe || frames % 30 == 0L) { addTs(section(0, pat())); addTs(section(PMT_PID, pmt())) }
+        if (keyframe || frames % 30 == 0L) { section(0, patSection ?: pat().also { patSection = it }); section(PMT_PID, pmtSection ?: pmt().also { pmtSection = it }) }
         frames++
         writePes(VIDEO_PID, 0xE0, annexB, ptsUs * 90 / 1000 + PTS_DELAY_90K, ptsUs * 90 / 1000, keyframe, bounded = false)
         flush()
@@ -138,93 +149,109 @@ class TsRtpStreamer(
         return out
     }
 
-    private fun section(pid: Int, table: ByteArray): ByteArray {
-        val packet = ByteArray(TS_SIZE) { 0xFF.toByte() }
-        header(packet, pid, start = true, adaptation = false)
-        packet[4] = 0 // pointer_field
-        System.arraycopy(table, 0, packet, 5, table.size)
-        return packet
+    /** Writes one PSI packet; [table] is a complete section and fits in a single TS packet. */
+    private fun section(pid: Int, table: ByteArray) {
+        val packet = datagram
+        val at = RTP_HEADER + pendingCount * TS_SIZE
+        header(packet, at, pid, start = true, adaptation = false)
+        packet[at + 4] = 0 // pointer_field
+        System.arraycopy(table, 0, packet, at + 5, table.size)
+        packet.fill(0xFF.toByte(), at + 5 + table.size, at + TS_SIZE)
+        packetWritten()
     }
 
-    private fun header(packet: ByteArray, pid: Int, start: Boolean, adaptation: Boolean) {
-        packet[0] = 0x47
-        packet[1] = ((if (start) 0x40 else 0) or (pid ushr 8)).toByte()
-        packet[2] = pid.toByte()
-        packet[3] = ((if (adaptation) 0x30 else 0x10) or continuity[pid]).toByte()
+    private fun header(packet: ByteArray, at: Int, pid: Int, start: Boolean, adaptation: Boolean) {
+        packet[at] = 0x47
+        packet[at + 1] = ((if (start) 0x40 else 0) or (pid ushr 8)).toByte()
+        packet[at + 2] = pid.toByte()
+        packet[at + 3] = ((if (adaptation) 0x30 else 0x10) or continuity[pid]).toByte()
         continuity[pid] = (continuity[pid] + 1) and 0x0F
     }
 
+    /** Packetizes a PES made of the 14-byte header and [es] without assembling them in a temporary buffer. */
     private fun writePes(pid: Int, streamId: Int, es: ByteArray, pts90: Long, pcr90: Long?, keyframe: Boolean, bounded: Boolean) {
-        val pes = ByteArrayOutputStream(es.size + 14)
         // PES_packet_length may be 0 (unbounded) only for video; audio PES carry their real length.
         val length = if (bounded) 8 + es.size else 0
         require(length <= 0xFFFF)
-        pes.write(byteArrayOf(0, 0, 1, streamId.toByte(), (length ushr 8).toByte(), length.toByte(), 0x80.toByte(), 0x80.toByte(), 5))
-        pes.write(timestamp(0x2, pts90))
-        pes.write(es)
-        val data = pes.toByteArray()
+        val head = pesHeader
+        head[0] = 0; head[1] = 0; head[2] = 1; head[3] = streamId.toByte()
+        head[4] = (length ushr 8).toByte(); head[5] = length.toByte()
+        head[6] = 0x80.toByte(); head[7] = 0x80.toByte(); head[8] = 5
+        timestamp(head, 9, 0x2, pts90)
+        val total = PES_HEADER + es.size
         var offset = 0
         var first = true
-        while (offset < data.size) {
-            val packet = ByteArray(TS_SIZE)
-            val adaptation = ByteArrayOutputStream()
-            if (first && pcr90 != null) {
-                // adaptation flags: random_access (keyframes) + PCR; PCR base in 90 kHz, extension 0.
-                adaptation.write(if (keyframe) 0x50 else 0x10)
-                val base = pcr90 and 0x1FFFFFFFFL
-                adaptation.write(byteArrayOf((base ushr 25).toByte(), (base ushr 17).toByte(), (base ushr 9).toByte(),
-                    (base ushr 1).toByte(), (((base and 1) shl 7) or 0x7E).toInt().toByte(), 0))
-            }
-            val remaining = data.size - offset
-            var fieldBytes = if (adaptation.size() > 0) 1 + adaptation.size() else 0
+        while (offset < total) {
+            val packet = datagram
+            val at = RTP_HEADER + pendingCount * TS_SIZE
+            // Adaptation field size including its length byte, and its content bytes before stuffing.
+            val pcr = first && pcr90 != null
+            var fieldBytes = if (pcr) 1 + PCR_FIELD else 0
+            val remaining = total - offset
             val room = TS_SIZE - 4 - fieldBytes
-            if (remaining < room) {
-                // Pad with adaptation-field stuffing so the payload ends exactly at packet end.
-                val stuffing = room - remaining
-                if (fieldBytes == 0) {
-                    fieldBytes = stuffing
-                    if (stuffing >= 2) { adaptation.write(0x00); repeat(stuffing - 2) { adaptation.write(0xFF) } }
-                } else { repeat(stuffing) { adaptation.write(0xFF) }; fieldBytes += stuffing }
-            }
-            header(packet, pid, first, fieldBytes > 0)
-            var position = 4
+            val stuffing = if (remaining < room) room - remaining else 0
+            fieldBytes += stuffing
+            header(packet, at, pid, first, fieldBytes > 0)
+            var position = at + 4
             if (fieldBytes > 0) {
                 packet[position++] = (fieldBytes - 1).toByte()
-                val bytes = adaptation.toByteArray()
-                System.arraycopy(bytes, 0, packet, position, bytes.size); position += bytes.size
+                var fill = stuffing
+                if (pcr) {
+                    // adaptation flags: random_access (keyframes) + PCR; PCR base in 90 kHz, extension 0.
+                    val base = pcr90!! and 0x1FFFFFFFFL
+                    packet[position++] = (if (keyframe) 0x50 else 0x10).toByte()
+                    packet[position++] = (base ushr 25).toByte(); packet[position++] = (base ushr 17).toByte()
+                    packet[position++] = (base ushr 9).toByte(); packet[position++] = (base ushr 1).toByte()
+                    packet[position++] = (((base and 1) shl 7) or 0x7E).toInt().toByte(); packet[position++] = 0
+                } else if (stuffing >= 2) {
+                    packet[position++] = 0x00 // adaptation flags, then stuffing bytes.
+                    fill = stuffing - 2
+                } else fill = 0
+                packet.fill(0xFF.toByte(), position, position + fill)
+                position += fill
             }
-            val count = TS_SIZE - position
-            System.arraycopy(data, offset, packet, position, count)
-            offset += count
+            val end = at + TS_SIZE
+            // Copy the part of the PES header still pending, then the elementary stream bytes.
+            if (offset < PES_HEADER) {
+                val n = minOf(PES_HEADER - offset, end - position)
+                System.arraycopy(head, offset, packet, position, n)
+                position += n; offset += n
+            }
+            val n = end - position
+            if (n > 0) {
+                System.arraycopy(es, offset - PES_HEADER, packet, position, n)
+                offset += n
+            }
             first = false
-            addTs(packet)
+            packetWritten()
         }
     }
 
-    private fun timestamp(prefix: Int, value: Long): ByteArray {
+    private fun timestamp(out: ByteArray, at: Int, prefix: Int, value: Long) {
         val v = value and 0x1FFFFFFFFL
-        return byteArrayOf(((prefix shl 4) or (((v ushr 30) and 7).toInt() shl 1) or 1).toByte(),
-            (v ushr 22).toByte(), ((((v ushr 15) and 0x7F).toInt() shl 1) or 1).toByte(),
-            (v ushr 7).toByte(), (((v and 0x7F).toInt() shl 1) or 1).toByte())
+        out[at] = ((prefix shl 4) or (((v ushr 30) and 7).toInt() shl 1) or 1).toByte()
+        out[at + 1] = (v ushr 22).toByte()
+        out[at + 2] = ((((v ushr 15) and 0x7F).toInt() shl 1) or 1).toByte()
+        out[at + 3] = (v ushr 7).toByte()
+        out[at + 4] = (((v and 0x7F).toInt() shl 1) or 1).toByte()
     }
 
-    private fun addTs(packet: ByteArray) {
-        pendingTs.write(packet); pendingCount++
-        if (pendingCount == TS_PER_RTP) flush()
+    private fun packetWritten() {
+        if (++pendingCount == TS_PER_RTP) flush()
     }
 
     private fun flush() {
         if (pendingCount == 0) return
-        val payload = pendingTs.toByteArray()
-        val rtp = ByteArray(12 + payload.size)
+        val size = RTP_HEADER + pendingCount * TS_SIZE
+        // A full datagram is handed over as is and replaced; a partial one is trimmed to its exact size.
+        val rtp = if (pendingCount == TS_PER_RTP) datagram.also { datagram = ByteArray(it.size) } else datagram.copyOf(size)
         rtp[0] = 0x80.toByte(); rtp[1] = 33
         rtp[2] = (rtpSequence ushr 8).toByte(); rtp[3] = rtpSequence.toByte()
         val ts = lastRtpTimestamp
         for (i in 0..3) rtp[4 + i] = (ts ushr (24 - 8 * i)).toByte()
         for (i in 0..3) rtp[8 + i] = (ssrcValue ushr (24 - 8 * i)).toByte()
-        System.arraycopy(payload, 0, rtp, 12, payload.size)
         rtpSequence = (rtpSequence + 1) and 0xFFFF
-        pendingTs.reset(); pendingCount = 0
+        pendingCount = 0
         sendDatagram(rtp)
         datagramsSent++
     }

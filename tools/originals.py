@@ -20,9 +20,18 @@ def tree(ref):
     return entries
 
 
+# Verification layout paths are maintained alongside the baseline and are never pinned.
+LAYOUT_FILES = {"project", ".github/workflows/sdk.yml"}
+LAYOUT_DIRS = ("docs/", "tools/", "tests/", "release/")
+
+
+def layout(name):
+    return name in LAYOUT_FILES or name.startswith(LAYOUT_DIRS)
+
+
 base = sys.argv[1]
 subprocess.run(["git", "merge-base", "--is-ancestor", base, "HEAD"], check=True)
-old = tree(base)
+old = {name: meta for name, meta in tree(base).items() if not layout(name)}
 tip = tree("HEAD")
 staged = {}
 for record in git("ls-files", "--stage", "-z").split(b"\0"):
@@ -37,8 +46,7 @@ local = set(os.fsdecode(p) for p in git("ls-files", "-z", "--others", "--exclude
 inputs = {p for p in local if p.startswith(("sdk/", "CarLife-Phone-Lib/", "engine/", "integration/", "android/", "device/"))}
 extra = (tip.keys() | staged.keys() | inputs) - old.keys()
 for name in sorted(extra):
-    if name not in {"project", ".github/workflows/sdk.yml"} and not name.startswith(
-            ("docs/", "tools/", "tests/", "release/")):
+    if not layout(name):
         sys.exit(f"Unexpected path outside the layout: {name}")
 
 manifest = []

@@ -31,13 +31,17 @@ object UCarFrameReader {
     const val HEADER_BYTES = 20
     const val DEFAULT_ANALYSIS_LIMIT = 1024 * 1024 // Local resource policy, not a protocol claim.
 
+    // Reflected CRC-16/ARC (polynomial 0xA001), one table lookup per byte.
+    private val CRC16_TABLE = IntArray(256) { n ->
+        var value = n
+        repeat(8) { value = if (value and 1 != 0) (value ushr 1) xor 0xa001 else value ushr 1 }
+        value
+    }
+
     fun crc16Arc(bytes: ByteArray, count: Int = bytes.size): Int {
         require(count in 0..bytes.size)
         var value = 0
-        for (index in 0 until count) {
-            value = value xor (bytes[index].toInt() and 255)
-            repeat(8) { value = if (value and 1 != 0) (value ushr 1) xor 0xa001 else value ushr 1 }
-        }
+        for (index in 0 until count) value = (value ushr 8) xor CRC16_TABLE[(value xor bytes[index].toInt()) and 255]
         return value and 65535
     }
 
