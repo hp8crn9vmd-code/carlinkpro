@@ -4,7 +4,7 @@
 
 ## Checkpoint
 
-- Current reviewed source: `0d28d933526c57dede9bfd00a49c1611709bde01`; pinned original: `597c760716a746c8a21e1068feed6c5d19371835` (107 files).
+- Current pinned baseline: `5498d124f0f929727bbff20c85ef0feab119ebc1` (107 runtime files) after the approved [RT-01 media path optimization](RT-01-MEDIA-PATH.md); previous pinned original: `597c760716a746c8a21e1068feed6c5d19371835`. Earlier QA evidence below was recorded against the previous baseline; RT-01 output is byte-identical by differential test.
 - Existing evidence: Pre-merge verification passed: 129 JVM, 6 Android, 14 SDK; baseline engine/device JAR and AAR hashes match; decoded audio/video matches. Subsequent [main rerun](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49124856417) passed.
 - [Pre-merge run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123017524) | [Main run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123565601)
 - ICCOA: use pinned independent C receiver and native IP/BLE simulations; AAC/PCM negotiated; disposable trust fixtures only. No public release existed at last review.
