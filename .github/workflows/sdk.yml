@@ -68,6 +68,10 @@ jobs:
           git diff --exit-code HEAD
       - name: RT-01 media path differential test and benchmark
         run: bash tests/rt01-streamer.sh
+      - name: QA-23/26/27 recovery cycles and resource accounting
+        run: bash tests/qa23-recovery.sh
+      - name: QA-33 R8 compatibility
+        run: bash tests/qa33-r8.sh
       - name: QA-07 handshake matrix
         if: github.ref == 'refs/heads/standardize/qa07-handshake-matrix' || github.event_name == 'workflow_dispatch'
         run: bash tests/qa07-handshake.sh
