@@ -66,6 +66,8 @@ jobs:
           ./project release "$RUNNER_TEMP/sdk-release"
           ./project check
           git diff --exit-code HEAD
+      - name: RT-01 media path differential test and benchmark
+        run: bash tests/rt01-streamer.sh
       - name: QA-07 handshake matrix
         if: github.ref == 'refs/heads/standardize/qa07-handshake-matrix' || github.event_name == 'workflow_dispatch'
         run: bash tests/qa07-handshake.sh
