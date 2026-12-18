@@ -8,7 +8,7 @@
 - Existing evidence: Pre-merge verification passed: 129 JVM, 6 Android, 14 SDK; baseline engine/device JAR and AAR hashes match; decoded audio/video matches. Subsequent [main rerun](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49124856417) passed.
 - [Pre-merge run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123017524) | [Main run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123565601)
 - ICCOA: use pinned independent C receiver and native IP/BLE simulations; AAC/PCM negotiated; disposable trust fixtures only. No public release existed at last review.
-- New roadmap acceptance: **18/38 software, 0/4 physical; 18/42 total** (QA-23, QA-26, QA-27 and QA-33 run ahead of phase order at the owner's request). QA-14 display negotiation verified at simulated scope with limitations. Next: P03 / QA-15.
+- New roadmap acceptance: **21/38 software, 0/4 physical; 21/42 total** (QA-23 to QA-27 and QA-33 run ahead of phase order at the owner's request). QA-14 display negotiation verified at simulated scope with limitations. Next: P03 / QA-16.
 
 ## Phase dashboard
 
@@ -17,8 +17,8 @@
 | P00 Baseline and scope | PASS | 4/4 |
 | P01 Protocol and trust | PASS | 5/5 |
 | P02 Transport and discovery | PASS | 4/4 |
-| P03 Media, display and input | IN_PROGRESS | 1/9 |
-| P04 Recovery and performance | IN_PROGRESS | 3/8 |
+| P03 Media, display and input | IN_PROGRESS | 2/9 |
+| P04 Recovery and performance | IN_PROGRESS | 5/8 |
 | P05 Application integration and release readiness | IN_PROGRESS | 1/8 |
 | P06 Physical validation and stable qualification | NOT_RUN | 0/4 |
 
@@ -42,7 +42,7 @@ Status values: NOT_RUN, IN_PROGRESS, PASS, FAIL, BLOCKED, N/A (approved only). U
 | QA-12 | P02 | Wireless debugging | PASS | [19 relay matrix cases and 6 loss/reconnect cases](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49152582364); simulated local relay only. |
 | QA-13 | P02 | Native wireless | PASS | [8 BLE payload, 16 incomplete/invalid endpoint, 8 route selection, 6 native IP cases and BLE candidate evidence](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49211838513); simulated only. |
 | QA-14 | P03 | Display matrix | PASS | [108 policy, 11 fallback/rejection and 36 RTSP negotiation cases](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49212835792); simulated negotiation only; native rendering and live rotation not established. |
-| QA-15 | P03 | Video integrity | NOT_RUN | — |
+| QA-15 | P03 | Video integrity | PASS | [1,440/1,440 decoded frames identical over six streams incl. long GOP, all-intra, 200 KB IDR, six-resolution changes and AAC](QA-15-VIDEO.md); bitstreams byte-identical; no B-frames, in-memory only. |
 | QA-16 | P03 | Frame pacing | NOT_RUN | — |
 | QA-17 | P03 | Bitrate control | NOT_RUN | — |
 | QA-18 | P03 | Audio integrity | NOT_RUN | — |
@@ -51,8 +51,8 @@ Status values: NOT_RUN, IN_PROGRESS, PASS, FAIL, BLOCKED, N/A (approved only). U
 | QA-21 | P03 | Multi-touch | NOT_RUN | — |
 | QA-22 | P03 | OEM events | NOT_RUN | — |
 | QA-23 | P04 | Session recovery | PASS | [1,000/1,000 recovery cycles across three failure stages, 200 terminal no-retry checks](QA-23-26-27-RECOVERY.md); loopback IP only, run ahead of phase order. |
-| QA-24 | P04 | Concurrency | NOT_RUN | — |
-| QA-25 | P04 | Fault injection | NOT_RUN | — |
+| QA-24 | P04 | Concurrency | PASS | [5,000/5,000 close races over eight session points](QA-24-25-RACES-FAULTS.md); loopback IP only, run ahead of phase order. |
+| QA-25 | P04 | Fault injection | PASS | [300/300 seeded injections of twelve faults](QA-24-25-RACES-FAULTS.md); codec, permission and radio faults deferred. |
 | QA-26 | P04 | Memory leak | PASS | [Heap after GC 3.7 MB baseline, no growth over 20 samples / 1,000 cycles](QA-23-26-27-RECOVERY.md); JVM heap only, no Android RSS. |
 | QA-27 | P04 | Resource leak | PASS | [Threads and file descriptors at baseline after each of 1,000 cycles](QA-23-26-27-RECOVERY.md); no codec/display lifecycle. |
 | QA-28 | P04 | Latency benchmark | NOT_RUN | — |

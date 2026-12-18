@@ -70,6 +70,10 @@ jobs:
         run: bash tests/rt01-streamer.sh
       - name: QA-23/26/27 recovery cycles and resource accounting
         run: bash tests/qa23-recovery.sh
+      - name: QA-24/25 close races and fault injection
+        run: bash tests/qa24-races.sh all
+      - name: QA-15 decoded video integrity
+        run: bash tests/qa15-video.sh
       - name: QA-33 R8 compatibility
         run: bash tests/qa33-r8.sh
       - name: QA-07 handshake matrix
