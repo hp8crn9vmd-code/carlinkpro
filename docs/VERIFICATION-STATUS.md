@@ -8,7 +8,7 @@
 - Existing evidence: Pre-merge verification passed: 129 JVM, 6 Android, 14 SDK; baseline engine/device JAR and AAR hashes match; decoded audio/video matches. Subsequent [main rerun](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49124856417) passed.
 - [Pre-merge run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123017524) | [Main run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123565601)
 - ICCOA: use pinned independent C receiver and native IP/BLE simulations; AAC/PCM negotiated; disposable trust fixtures only. No public release existed at last review.
-- New roadmap acceptance: **23/38 software, 0/4 physical; 23/42 total** (QA-23 to QA-27 and QA-33 run ahead of phase order at the owner's request). QA-14 display negotiation verified at simulated scope with limitations. Next: P03 / QA-16.
+- New roadmap acceptance: **24/38 software, 0/4 physical; 24/42 total** (QA-23 to QA-27 and QA-33 run ahead of phase order at the owner's request). QA-14 display negotiation verified at simulated scope with limitations. Next: P03 / QA-16.
 
 ## Phase dashboard
 
@@ -17,7 +17,7 @@
 | P00 Baseline and scope | PASS | 4/4 |
 | P01 Protocol and trust | PASS | 5/5 |
 | P02 Transport and discovery | PASS | 4/4 |
-| P03 Media, display and input | IN_PROGRESS | 4/9 |
+| P03 Media, display and input | IN_PROGRESS | 5/9 |
 | P04 Recovery and performance | IN_PROGRESS | 5/8 |
 | P05 Application integration and release readiness | IN_PROGRESS | 1/8 |
 | P06 Physical validation and stable qualification | NOT_RUN | 0/4 |
@@ -45,7 +45,7 @@ Status values: NOT_RUN, IN_PROGRESS, PASS, FAIL, BLOCKED, N/A (approved only). U
 | QA-15 | P03 | Video integrity | PASS | [1,440/1,440 decoded frames identical over six streams incl. long GOP, all-intra, 200 KB IDR, six-resolution changes and AAC](QA-15-VIDEO.md); bitstreams byte-identical; no B-frames, in-memory only. |
 | QA-16 | P03 | Frame pacing | NOT_RUN | — |
 | QA-17 | P03 | Bitrate control | NOT_RUN | — |
-| QA-18 | P03 | Audio integrity | NOT_RUN | — |
+| QA-18 | P03 | Audio integrity | PASS | [1,440,000/1,440,000 LPCM samples exact over five signals; 945/945 AAC frames byte- and decode-identical](QA-18-AUDIO.md); 48 kHz stereo, no device capture. |
 | QA-19 | P03 | A/V synchronization | NOT_RUN | — |
 | QA-20 | P03 | Touch accuracy | PASS | [10,000/10,000 seeded points and 2,000 gestures match an exact-fraction oracle](QA-20-21-TOUCH.md) after the [RT-02](RT-02-TOUCH-GEOMETRY.md) off-by-one fix; geometry only. |
 | QA-21 | P03 | Multi-touch | PASS | [500/500 seeded 1–10 pointer gestures in order across chunk boundaries; 6/6 malformed objects dropped](QA-20-21-TOUCH.md); parser only. |

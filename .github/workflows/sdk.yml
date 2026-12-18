@@ -76,6 +76,8 @@ jobs:
         run: bash tests/qa15-video.sh
       - name: QA-20/21 touch geometry and multi-touch
         run: bash tests/qa20-touch.sh
+      - name: QA-18 audio integrity
+        run: bash tests/qa18-audio.sh
       - name: QA-33 R8 compatibility
         run: bash tests/qa33-r8.sh
       - name: QA-07 handshake matrix
