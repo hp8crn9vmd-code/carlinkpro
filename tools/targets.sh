@@ -1,5 +1,5 @@
 # Sourced by ./project. Commands execute in the disposable build directory.
-base=5498d124f0f929727bbff20c85ef0feab119ebc1
+base=e72a5a92d1da77a3ef6935c2af05fa77255d795f
 cache=.deps
 artifact=sdk/build/carlinkpro.aar
 
