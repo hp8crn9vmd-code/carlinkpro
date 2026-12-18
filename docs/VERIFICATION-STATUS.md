@@ -8,7 +8,7 @@
 - Existing evidence: Pre-merge verification passed: 129 JVM, 6 Android, 14 SDK; baseline engine/device JAR and AAR hashes match; decoded audio/video matches. Subsequent [main rerun](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49124856417) passed.
 - [Pre-merge run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123017524) | [Main run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123565601)
 - ICCOA: use pinned independent C receiver and native IP/BLE simulations; AAC/PCM negotiated; disposable trust fixtures only. No public release existed at last review.
-- New roadmap acceptance: **21/38 software, 0/4 physical; 21/42 total** (QA-23 to QA-27 and QA-33 run ahead of phase order at the owner's request). QA-14 display negotiation verified at simulated scope with limitations. Next: P03 / QA-16.
+- New roadmap acceptance: **23/38 software, 0/4 physical; 23/42 total** (QA-23 to QA-27 and QA-33 run ahead of phase order at the owner's request). QA-14 display negotiation verified at simulated scope with limitations. Next: P03 / QA-16.
 
 ## Phase dashboard
 
@@ -17,7 +17,7 @@
 | P00 Baseline and scope | PASS | 4/4 |
 | P01 Protocol and trust | PASS | 5/5 |
 | P02 Transport and discovery | PASS | 4/4 |
-| P03 Media, display and input | IN_PROGRESS | 2/9 |
+| P03 Media, display and input | IN_PROGRESS | 4/9 |
 | P04 Recovery and performance | IN_PROGRESS | 5/8 |
 | P05 Application integration and release readiness | IN_PROGRESS | 1/8 |
 | P06 Physical validation and stable qualification | NOT_RUN | 0/4 |
@@ -47,8 +47,8 @@ Status values: NOT_RUN, IN_PROGRESS, PASS, FAIL, BLOCKED, N/A (approved only). U
 | QA-17 | P03 | Bitrate control | NOT_RUN | — |
 | QA-18 | P03 | Audio integrity | NOT_RUN | — |
 | QA-19 | P03 | A/V synchronization | NOT_RUN | — |
-| QA-20 | P03 | Touch accuracy | NOT_RUN | — |
-| QA-21 | P03 | Multi-touch | NOT_RUN | — |
+| QA-20 | P03 | Touch accuracy | PASS | [10,000/10,000 seeded points and 2,000 gestures match an exact-fraction oracle](QA-20-21-TOUCH.md) after the [RT-02](RT-02-TOUCH-GEOMETRY.md) off-by-one fix; geometry only. |
+| QA-21 | P03 | Multi-touch | PASS | [500/500 seeded 1–10 pointer gestures in order across chunk boundaries; 6/6 malformed objects dropped](QA-20-21-TOUCH.md); parser only. |
 | QA-22 | P03 | OEM events | NOT_RUN | — |
 | QA-23 | P04 | Session recovery | PASS | [1,000/1,000 recovery cycles across three failure stages, 200 terminal no-retry checks](QA-23-26-27-RECOVERY.md); loopback IP only, run ahead of phase order. |
 | QA-24 | P04 | Concurrency | PASS | [5,000/5,000 close races over eight session points](QA-24-25-RACES-FAULTS.md); loopback IP only, run ahead of phase order. |
