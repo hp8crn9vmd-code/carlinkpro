@@ -4,7 +4,7 @@
 
 ## Checkpoint
 
-- Current pinned baseline: `e72a5a92d1da77a3ef6935c2af05fa77255d795f` (107 runtime files) after the approved [RT-02 touch geometry fix](RT-02-TOUCH-GEOMETRY.md), following [RT-01](RT-01-MEDIA-PATH.md) `5498d124f0f929727bbff20c85ef0feab119ebc1`; original: `597c760716a746c8a21e1068feed6c5d19371835`. Earlier QA evidence was recorded against previous baselines.
+- Current pinned baseline: `1a763408a612a3facf90648d96fb4f7b771adc43` (105 files; `README.md` and `.gitignore` are no longer pinned) after the approved [RT-03 encoder level fix](RT-03-ENCODER-LEVEL.md), following [RT-02](RT-02-TOUCH-GEOMETRY.md) `e72a5a92d1da77a3ef6935c2af05fa77255d795f` and [RT-01](RT-01-MEDIA-PATH.md) `5498d124f0f929727bbff20c85ef0feab119ebc1`; original: `597c760716a746c8a21e1068feed6c5d19371835`. Earlier QA evidence was recorded against previous baselines.
 - Existing evidence: Pre-merge verification passed: 129 JVM, 6 Android, 14 SDK; baseline engine/device JAR and AAR hashes match; decoded audio/video matches. Subsequent [main rerun](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49124856417) passed.
 - [Pre-merge run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123017524) | [Main run](https://github.com/hp8crn9vmd-code/carlinkpro/actions/runs/49123565601)
 - ICCOA: use pinned independent C receiver and native IP/BLE simulations; AAC/PCM negotiated; disposable trust fixtures only. No public release existed at last review.

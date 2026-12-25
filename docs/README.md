@@ -1,5 +1,7 @@
 # SDK project commands
 
+This page covers the reproducible script build and its source guard. App developers use the [Gradle build](../README.md#build-from-source) and the [integration guide](INTEGRATION.md). The [engine guide](ENGINE.md) explains the protocol engine.
+
 Run these commands at the repository root. The same commands work in CarLifePro and CarLinkPro. The [original SDK guide](../sdk/README.md), engine directories, native scripts, dependency locks and tests stay at their original paths.
 
 | Command | What runs |
@@ -22,5 +24,7 @@ Use Linux, Bash, Git, GNU coreutils, curl, unzip, Python 3.10+, JDK 21, Kotlin C
 ## Compatibility policy
 
 The source guard compares raw file contents with the original Git blob IDs. The build guard checks [reference artifact hashes](../tools/artifacts.sha256) from the unmodified build. A mismatch or test failure stops staging. Check the toolchain, cache and actual source differences before investigating a regression. Do not refresh the reference values to make a failure pass.
+
+Documents, the example app, tooling and the Gradle files are not pinned. [tools/originals.py](../tools/originals.py) names each allowed path. Inside `engine/` and `sdk/` only exact files are allowed, so any other addition or change there still fails. The Gradle build compiles the same pinned sources. Its AAR differs from the reference AAR in packaging: the engine is a separate Maven artifact.
 
 The read-only [Actions workflow](../.github/workflows/sdk.yml) verifies pull requests and pushes to main and standardization branches. It stages the same release directory as a local run. A manual dispatch retains the verified output as a workflow artifact for seven days. It does not publish a public release, create a tag or update a branch.
