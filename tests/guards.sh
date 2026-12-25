@@ -23,6 +23,13 @@ git read-tree HEAD
 git update-index --add --cacheinfo "100644,$(git rev-parse HEAD:README.md),sdk/src/Unexpected.kt"
 expect_failure ./project check
 grep -q 'Unexpected.kt' "$tmp/diagnostic"
+# Only the exact Gradle files are allowed next to the pinned sources.
+for path in sdk/gradle/Extra.kt sdk/api/Extra.kt engine/api/Extra.kt engine/main/Extra.kt engine/build.gradle.kts.kt; do
+    git read-tree HEAD
+    git update-index --add --cacheinfo "100644,$(git rev-parse HEAD:README.md),$path"
+    expect_failure ./project check
+    grep -q "Unexpected path outside the layout: $path" "$tmp/diagnostic"
+done
 git read-tree HEAD
 git update-index --cacheinfo "100644,$(git rev-parse HEAD:README.md),sdk/AndroidManifest.xml"
 expect_failure ./project check
