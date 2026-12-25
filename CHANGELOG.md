@@ -3,6 +3,23 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0.0 a minor version may change the public API.
 A release's notes are its section here.
 
+## [0.1.1] - 2026-12-25
+
+First regular release. The library code is the same as in 0.1.0. Still experimental: tested against software receivers and Android emulators, not on a physical phone, head unit or vehicle.
+
+### Added
+
+- The release now has the SDK AAR (`carlinkpro-sdk`) beside its engine JAR, and the sources of both.
+- The release notes say which files to use together.
+
+### Changed
+
+- Versions are published as regular releases instead of pre-releases.
+
+### Fixed
+
+- The README said that no version had been released.
+
 ## [0.1.0] - 2026-12-25
 
 First packaged version. Experimental: tested against software receivers and Android emulators only.

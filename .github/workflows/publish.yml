@@ -88,7 +88,9 @@ jobs:
           set -euo pipefail
           mkdir dist
           cp "$RUNNER_TEMP/stage/carlinkpro.aar" "dist/carlinkpro-$VERSION.aar"
-          cp "engine/build/libs/engine-$VERSION.jar" "dist/carlinkpro-engine-$VERSION.jar"
+          maven=~/.m2/repository/carlinkpro
+          cp "$maven/carlinkpro-sdk/$VERSION/carlinkpro-sdk-$VERSION.aar" "$maven/carlinkpro-sdk/$VERSION/carlinkpro-sdk-$VERSION-sources.jar" \
+            "$maven/carlinkpro-engine/$VERSION/carlinkpro-engine-$VERSION.jar" "$maven/carlinkpro-engine/$VERSION/carlinkpro-engine-$VERSION-sources.jar" dist/
           cp LICENSE NOTICE dist/
           (cd dist && sha256sum -- * > SHA256SUMS)
 
@@ -116,7 +118,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          kind=()
-          [[ $VERSION != 0.* ]] || kind=(--prerelease) # Experimental until 1.0.
-          gh release create "v$VERSION" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" "${kind[@]}" \
+          docs="https://github.com/$GITHUB_REPOSITORY/blob/v$VERSION/docs/INTEGRATION.md#1-add-the-library"
+          cat >> "$RUNNER_TEMP/notes.md" <<EOF
+
+          ### Files
+
+          Use one of these, never both, because the classes would be duplicated:
+
+          - \`carlinkpro-sdk-$VERSION.aar\` together with \`carlinkpro-engine-$VERSION.jar\`
+          - \`carlinkpro-$VERSION.aar\` alone, which has the engine inside
+
+          Both need the dependencies listed in [Integration]($docs). GitHub Packages: \`carlinkpro:carlinkpro-sdk:$VERSION\`.
+          EOF
+          gh release create "v$VERSION" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "CarLinkPro $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
