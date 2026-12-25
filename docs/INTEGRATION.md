@@ -6,15 +6,15 @@ A checklist from nothing to a running projection, in order. The [SDK guide](../s
 
 Use compile SDK 35, min SDK 29 and JVM target 17. Pick one source.
 
-**Local build** (works today): run `./gradlew publishToMavenLocal`, add `mavenLocal()` to the repositories of `settings.gradle.kts`, then:
+**Local build:** run `./gradlew publishToMavenLocal`, add `mavenLocal()` to the repositories of `settings.gradle.kts`, then:
 
 ```kotlin
 dependencies {
-    implementation("carlinkpro:carlinkpro-sdk:0.1.0")   // brings carlinkpro-engine, coroutines and kotlin-stdlib
+    implementation("carlinkpro:carlinkpro-sdk:0.1.1")   // brings carlinkpro-engine, coroutines and kotlin-stdlib
 }
 ```
 
-**GitHub Packages** (once a version is released): the same dependency, with this repository. GitHub requires a token with `read:packages`, even for public packages.
+**GitHub Packages:** the same dependency, with this repository. GitHub requires a token with `read:packages`, even for public packages.
 
 ```kotlin
 maven("https://maven.pkg.github.com/hp8crn9vmd-code/carlinkpro") {
@@ -25,9 +25,11 @@ maven("https://maven.pkg.github.com/hp8crn9vmd-code/carlinkpro") {
 }
 ```
 
-**JitPack** (once a version is tagged, no token): add `maven("https://jitpack.io")` and use `com.github.hp8crn9vmd-code.carlinkpro:carlinkpro-sdk:v<version>`.
+**JitPack** (no token, not tested yet): add `maven("https://jitpack.io")` and use `com.github.hp8crn9vmd-code.carlinkpro:carlinkpro-sdk:v<version>`.
 
-**One file:** `./project build <new directory>` stages a self-contained `carlinkpro.aar` with the engine inside, and releases attach the same file. Copy it to `app/libs/` and add its dependencies. Do not combine it with the Maven artifacts: the classes would be duplicated.
+**Two files:** download `carlinkpro-sdk-<version>.aar` and `carlinkpro-engine-<version>.jar` from the same release, copy both to `app/libs/` and add the dependencies listed below.
+
+**One file:** `./project build <new directory>` stages a self-contained `carlinkpro.aar` with the engine inside, and releases attach the same file as `carlinkpro-<version>.aar`. Copy it to `app/libs/` and add its dependencies. Do not combine it with the Maven artifacts: the classes would be duplicated.
 
 ```kotlin
 dependencies {

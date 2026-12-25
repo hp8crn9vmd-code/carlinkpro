@@ -10,7 +10,7 @@ android {
         applicationId = "carlinkpro.example"
         minSdk = 29
         targetSdk = 35
-        versionCode = 1
+        versionCode = 2
         versionName = providers.gradleProperty("VERSION_NAME").get()
     }
     buildTypes {

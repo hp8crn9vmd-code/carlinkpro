@@ -7,7 +7,7 @@ body:
       value: Report vulnerabilities privately (see SECURITY.md). Remove PINs, keys, serial numbers and vehicle identifiers from logs.
   - type: input
     id: version
-    attributes: { label: Version or commit, placeholder: 0.1.0 }
+    attributes: { label: Version or commit, placeholder: 0.1.1 }
     validations: { required: true }
   - type: dropdown
     id: route

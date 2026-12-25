@@ -37,7 +37,7 @@ Project an Android app's screen, audio and touch input to an ICCOA (CarLink) hea
 
 ## Installation
 
-No version has been released yet. Until then, build it from source:
+Download the files from the [latest release](https://github.com/hp8crn9vmd-code/carlinkpro/releases/latest), use [GitHub Packages](docs/INTEGRATION.md#1-add-the-library), or build from source:
 
 ```sh
 ./gradlew publishToMavenLocal   # JDK 17+, Android SDK 35
@@ -51,11 +51,11 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("carlinkpro:carlinkpro-sdk:0.1.0")
+    implementation("carlinkpro:carlinkpro-sdk:0.1.1")
 }
 ```
 
-The build is ready for JitPack, GitHub Packages and a single self-contained AAR. [Integration](docs/INTEGRATION.md#1-add-the-library) has the setup for each.
+A release has the SDK AAR with its engine JAR, their sources, and one self-contained AAR. [Integration](docs/INTEGRATION.md#1-add-the-library) has the setup for each.
 
 ## Quick start
 
