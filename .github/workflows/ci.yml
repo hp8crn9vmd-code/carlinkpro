@@ -1,0 +1,98 @@
+name: CI
+
+# The Gradle build that consumers use, and the example app on real Android runtimes.
+# The pinned sources, the reproducible script build and the QA suites run in "SDK verification" (sdk.yml).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gradle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+
+      - name: Test, compare the public API, build and publish locally
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --console=plain :engine:test :headunit:test apiCheck :sdk:assembleRelease \
+            :example:assembleDebug :example:assembleRelease publishToMavenLocal 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+
+      - name: Check the AAR, the APKs and the POMs
+        run: tools/check-build.sh "$RUNNER_TEMP/gradle.log"
+
+      - name: Keep the example app
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: example-debug-apk
+          path: example/build/outputs/apk/debug/example-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  emulator:
+    name: Android ${{ matrix.api }} (${{ matrix.variant }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 29, target: default, variant: debug }
+          - { api: 33, target: google_apis, variant: release }
+          - { api: 35, target: google_apis, variant: release }
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+
+      - name: Build the independent C receiver
+        run: ./sdk/receiver.sh
+
+      - name: Build the head unit and the example app
+        run: ./gradlew --no-daemon --console=plain :headunit:installDist :example:assemble${{ matrix.variant == 'release' && 'Release' || 'Debug' }}
+
+      - name: Lifecycle, stored pairing and screen capture on the emulator
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        env:
+          EXAMPLE_VARIANT: ${{ matrix.variant }}
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          # Pinned: the latest emulator sometimes arrives as a broken archive and none boots.
+          emulator-build: 16970787
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: tools/emulator/run.sh

@@ -7,6 +7,8 @@ import tempfile
 import zipfile
 
 MAVEN = "https://repo.maven.apache.org/maven2/"
+# Google's mirror of Maven Central. Central answers CI runners with 429 at busy times. The digests decide either way.
+MIRROR = "https://maven-central.storage-download.googleapis.com/maven2/"
 GOOGLE = "https://dl.google.com/dl/android/maven2/"
 PLATFORM = "https://dl.google.com/android/repository/platform-35_r02.zip"
 PLATFORM_SHA = "0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0"
@@ -26,7 +28,7 @@ def fetch(url, path, expected, offline=False):
         return
     if offline:
         raise ValueError(f"Offline dependency missing: {path}")
-    if not url.startswith((MAVEN, GOOGLE, "https://dl.google.com/android/repository/")):
+    if not url.startswith((MAVEN, MIRROR, GOOGLE, "https://dl.google.com/android/repository/")):
         raise ValueError("Unexpected dependency source")
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
@@ -37,6 +39,14 @@ def fetch(url, path, expected, offline=False):
                         url, "-o", str(target)], check=True)
         verify(target, expected)
         target.replace(path)
+
+def fetch_any(url, path, expected, offline=False):
+    if url.startswith(MAVEN):
+        try:
+            return fetch(MIRROR + url.removeprefix(MAVEN), path, expected, offline)
+        except subprocess.CalledProcessError:
+            print(f"Mirror unavailable for {path.name}: using Maven Central")
+    fetch(url, path, expected, offline)
 
 def prefetch(root, offline=False):
     life = (root / "CarLife-Phone-Lib").is_dir()
@@ -54,12 +64,12 @@ def prefetch(root, offline=False):
         raise ValueError("Dependency source and checksum lists differ")
     for spec in specs:
         name = Path(spec).name + ".jar"
-        fetch(MAVEN + spec + ".jar", cache / name, hashes[name], offline)
+        fetch_any(MAVEN + spec + ".jar", cache / name, hashes[name], offline)
     for digest, url in (line.split() for line in lock.read_text().splitlines() if line.strip()):
-        fetch(url, cache / "robo" / url.rsplit("/", 1)[1], digest, offline)
+        fetch_any(url, cache / "robo" / url.rsplit("/", 1)[1], digest, offline)
     fetch(GOOGLE + "com/android/tools/r8/8.7.18/r8-8.7.18.jar", cache / "r8.jar",
           "58366f77067207c39a17d469de7b05701d2877212a9c55201bcb0af43e59e903", offline)
-    fetch(MAVEN + "org/robolectric/android-all/15-robolectric-12650502/android-all-15-robolectric-12650502.jar",
+    fetch_any(MAVEN + "org/robolectric/android-all/15-robolectric-12650502/android-all-15-robolectric-12650502.jar",
           cache / "android.jar", "6c0670454f6fcee9f1b17aa393e81d71bf26e7e6ae7c5777ed3924b062191d5b", offline)
     api = cache / "api35.jar"
     if api.exists() or api.is_symlink():

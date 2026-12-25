@@ -1,0 +1,29 @@
+CarLinkPro
+https://github.com/hp8crn9vmd-code/carlinkpro
+Licensed under the GNU General Public License, version 3 or later. See LICENSE.
+
+AionLink Open
+https://github.com/codepdbh/aionlink-open
+The Kotlin files under android/ and device/ are adapted from revision
+0c999df253dad40d13691f2708908e1d79269dc2 by the AionLink Open contributors,
+GPL-3.0-or-later. upstream.lock lists the original files by Git blob ID,
+sources.lock the adapted ones. Original package names are kept.
+
+Android Open Source Project
+The Wi-Fi Display LPCM packet format and AVC level tables follow Converter.cpp,
+TSPacketizer.cpp and VideoFormats.cpp of frameworks/av (Apache License 2.0).
+No Android code is included.
+
+Used by tests only, never shipped in the library:
+- touareg-iccoa, an independent C receiver, fetched and built at revision
+  ec7f19d8d7dbf8ac4de3810b8a56c3c362f5d4e8. It and its bundled Mbed TLS and
+  FAAD2 keep their own licenses.
+  https://github.com/luanqibazao0123-bot/touareg-iccoa
+- integration/receiver.c, the pipe adapter for it, GPL-2.0-or-later.
+- JUnit, Hamcrest, Protocol Buffers and Robolectric, from Maven Central.
+
+Runtime dependencies resolved by the consuming app:
+- Kotlin standard library and kotlinx.coroutines (Apache License 2.0)
+- org.json, supplied by Android; a desktop JVM app adds org.json:json
+
+No vendor binary, private key, PIN or vehicle credential is included.

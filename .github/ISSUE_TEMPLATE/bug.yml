@@ -1,0 +1,28 @@
+name: Bug report
+description: Something in the library, the build or the example app does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Report vulnerabilities privately (see SECURITY.md). Remove PINs, keys, serial numbers and vehicle identifiers from logs.
+  - type: input
+    id: version
+    attributes: { label: Version or commit, placeholder: 0.1.0 }
+    validations: { required: true }
+  - type: dropdown
+    id: route
+    attributes:
+      label: Route
+      options: [USB accessory, USB debugging, Wireless debugging, Native wireless, Not route-specific]
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes: { label: Phone and Android version, placeholder: "Pixel 8, Android 15" }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps, description: What you did, what you expected and what happened. }
+    validations: { required: true }
+  - type: textarea
+    id: diagnostics
+    attributes: { label: Diagnostics, description: "The final Event and the output of session.diagnostics().", render: text }

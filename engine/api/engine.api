@@ -1,0 +1,1067 @@
+public final class carlinkpro/Authorization : java/lang/Enum {
+	public static final field PAIR Lcarlinkpro/Authorization;
+	public static final field PINNED_IP Lcarlinkpro/Authorization;
+	public static final field RESUME_USB Lcarlinkpro/Authorization;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcarlinkpro/Authorization;
+	public static fun values ()[Lcarlinkpro/Authorization;
+}
+
+public final class carlinkpro/CastOffer : java/lang/Enum {
+	public static final field DEFAULT Lcarlinkpro/CastOffer;
+	public static final field NORMAL Lcarlinkpro/CastOffer;
+	public static final field NORMAL_AND_MIRROR Lcarlinkpro/CastOffer;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcarlinkpro/CastOffer;
+	public static fun values ()[Lcarlinkpro/CastOffer;
+}
+
+public final class carlinkpro/End : java/lang/Enum {
+	public static final field APPROVAL_REQUIRED Lcarlinkpro/End;
+	public static final field CANCELLED Lcarlinkpro/End;
+	public static final field DENIED Lcarlinkpro/End;
+	public static final field DISCONNECTED Lcarlinkpro/End;
+	public static final field INVALID Lcarlinkpro/End;
+	public static final field LOCAL_ERROR Lcarlinkpro/End;
+	public static final field LOST Lcarlinkpro/End;
+	public static final field PAIR_AGAIN_REQUIRED Lcarlinkpro/End;
+	public static final field REJECTED Lcarlinkpro/End;
+	public static final field TIMEOUT Lcarlinkpro/End;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcarlinkpro/End;
+	public static fun values ()[Lcarlinkpro/End;
+}
+
+public final class carlinkpro/Grant : java/lang/AutoCloseable {
+	public fun <init> ([B[BLjava/lang/String;)V
+	public fun close ()V
+	public final fun getClientId ()[B
+	public final fun getModel ()Ljava/lang/String;
+	public final fun getPin ()[B
+}
+
+public abstract interface class carlinkpro/OemProvisioner {
+	public abstract fun issue (Lcarlinkpro/ProvisionRequest;)Lcarlinkpro/Provision;
+}
+
+public final class carlinkpro/Phase : java/lang/Enum {
+	public static final field CONFIRMED_SENT Lcarlinkpro/Phase;
+	public static final field CONNECTING Lcarlinkpro/Phase;
+	public static final field CONTROL Lcarlinkpro/Phase;
+	public static final field PLAYING Lcarlinkpro/Phase;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcarlinkpro/Phase;
+	public static fun values ()[Lcarlinkpro/Phase;
+}
+
+public final class carlinkpro/PhoneEngine : java/lang/AutoCloseable {
+	public fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lcarlinkpro/SessionOptions;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lcarlinkpro/SessionOptions;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public final fun run ()Lcarlinkpro/End;
+}
+
+public final class carlinkpro/Provision : java/lang/AutoCloseable {
+	public fun <init> (Ljava/security/KeyPair;[BLjava/lang/String;[BJ)V
+	public fun close ()V
+	public final fun getClientId ()[B
+	public final fun getExpiresAtMillis ()J
+	public final fun getModel ()Ljava/lang/String;
+	public final fun getPin ()[B
+	public final fun getSigningKey ()Ljava/security/KeyPair;
+}
+
+public final class carlinkpro/ProvisionRequest {
+	public fun <init> (Ljava/lang/String;Lcarlinkpro/TransportKind;Lcarlinkpro/Authorization;)V
+	public final fun getAuthorization ()Lcarlinkpro/Authorization;
+	public final fun getPeerId ()Ljava/lang/String;
+	public final fun getTransport ()Lcarlinkpro/TransportKind;
+}
+
+public class carlinkpro/Route : java/lang/AutoCloseable {
+	public fun <init> (Ljava/net/Inet4Address;ILkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/net/Inet4Address;ILkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public final fun getBind ()Lkotlin/jvm/functions/Function1;
+	public final fun getPeer ()Ljava/net/Inet4Address;
+	public final fun getPort ()I
+}
+
+public final class carlinkpro/SessionOptions {
+	public fun <init> ()V
+	public fun <init> (Lcarlinkpro/CastOffer;Lorg/aionlink/projection/WfdFormats$Preference;JJ)V
+	public synthetic fun <init> (Lcarlinkpro/CastOffer;Lorg/aionlink/projection/WfdFormats$Preference;JJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcarlinkpro/CastOffer;
+	public final fun component2 ()Lorg/aionlink/projection/WfdFormats$Preference;
+	public final fun component3 ()J
+	public final fun component4 ()J
+	public final fun copy (Lcarlinkpro/CastOffer;Lorg/aionlink/projection/WfdFormats$Preference;JJ)Lcarlinkpro/SessionOptions;
+	public static synthetic fun copy$default (Lcarlinkpro/SessionOptions;Lcarlinkpro/CastOffer;Lorg/aionlink/projection/WfdFormats$Preference;JJILjava/lang/Object;)Lcarlinkpro/SessionOptions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAuthTimeoutMillis ()J
+	public final fun getOffer ()Lcarlinkpro/CastOffer;
+	public final fun getPlayTimeoutMillis ()J
+	public final fun getVideo ()Lorg/aionlink/projection/WfdFormats$Preference;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class carlinkpro/Stream {
+	public final fun audio ([BJ)V
+	public final fun getAac ()Z
+	public final fun getLpcm ()Z
+	public final fun getMode ()Lorg/aionlink/projection/WfdVideoMode;
+	public final fun isActive ()Z
+	public final fun pcm16Le ([BJ)V
+	public final fun video ([BJZ)V
+}
+
+public final class carlinkpro/TransportKind : java/lang/Enum {
+	public static final field IP Lcarlinkpro/TransportKind;
+	public static final field USB Lcarlinkpro/TransportKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcarlinkpro/TransportKind;
+	public static fun values ()[Lcarlinkpro/TransportKind;
+}
+
+public final class carlinkpro/TrustedDevices {
+	public fun <init> (Ljava/nio/file/Path;Ljavax/crypto/SecretKey;)V
+	public final fun authorize (Ljava/lang/String;Lcarlinkpro/Route;Lcarlinkpro/OemProvisioner;)Lcarlinkpro/Grant;
+	public final fun forget (Ljava/lang/String;Lcarlinkpro/TransportKind;)Z
+}
+
+public final class carlinkpro/UsbRoute : carlinkpro/Route {
+	public fun <init> (Ljava/io/InputStream;Ljava/io/OutputStream;Ljava/lang/AutoCloseable;)V
+	public synthetic fun <init> (Ljava/io/InputStream;Ljava/io/OutputStream;Ljava/lang/AutoCloseable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+}
+
+public final class org/aionlink/bluetooth/DiscoveredDevice {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ILjava/util/Set;Ljava/lang/Boolean;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ILjava/util/Set;Ljava/lang/Boolean;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Integer;
+	public final fun component5 ()I
+	public final fun component6 ()Ljava/util/Set;
+	public final fun component7 ()Ljava/lang/Boolean;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ILjava/util/Set;Ljava/lang/Boolean;)Lorg/aionlink/bluetooth/DiscoveredDevice;
+	public static synthetic fun copy$default (Lorg/aionlink/bluetooth/DiscoveredDevice;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ILjava/util/Set;Ljava/lang/Boolean;ILjava/lang/Object;)Lorg/aionlink/bluetooth/DiscoveredDevice;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConnectable ()Ljava/lang/Boolean;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getObservedServiceCount ()I
+	public final fun getRecognizedServices ()Ljava/util/Set;
+	public final fun getRssi ()Ljava/lang/Integer;
+	public final fun getTransport ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/core/BackgroundHandoffKt {
+	public static final fun preserveBackgroundHandoff (ZZ)Z
+}
+
+public final class org/aionlink/core/ConnectionState : java/lang/Enum {
+	public static final field AUTHENTICATING Lorg/aionlink/core/ConnectionState;
+	public static final field AUTHENTICATION_FAILED Lorg/aionlink/core/ConnectionState;
+	public static final field CONNECTING Lorg/aionlink/core/ConnectionState;
+	public static final field DEVICE_FOUND Lorg/aionlink/core/ConnectionState;
+	public static final field DISCONNECTED Lorg/aionlink/core/ConnectionState;
+	public static final field DISCOVERING Lorg/aionlink/core/ConnectionState;
+	public static final field IDLE Lorg/aionlink/core/ConnectionState;
+	public static final field NEGOTIATING Lorg/aionlink/core/ConnectionState;
+	public static final field PAIRING Lorg/aionlink/core/ConnectionState;
+	public static final field PERMISSION_DENIED Lorg/aionlink/core/ConnectionState;
+	public static final field PROJECTION_ACTIVE Lorg/aionlink/core/ConnectionState;
+	public static final field PROTOCOL_UNSUPPORTED Lorg/aionlink/core/ConnectionState;
+	public static final field SESSION_ESTABLISHED Lorg/aionlink/core/ConnectionState;
+	public static final field TIMEOUT Lorg/aionlink/core/ConnectionState;
+	public static final field TRANSPORT_ERROR Lorg/aionlink/core/ConnectionState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/aionlink/core/ConnectionState;
+	public static fun values ()[Lorg/aionlink/core/ConnectionState;
+}
+
+public final class org/aionlink/core/SessionCoordinator {
+	public fun <init> (Lorg/aionlink/protocol/ProtocolAdapter;J)V
+	public synthetic fun <init> (Lorg/aionlink/protocol/ProtocolAdapter;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun deviceFound ()V
+	public final fun disconnect ()V
+	public final fun discoveryFinished ()V
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun negotiate (Lorg/aionlink/protocol/Peer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun permissionDenied ()V
+	public final fun startDiscovery ()V
+	public final fun transportError ()V
+}
+
+public final class org/aionlink/iccoa/AddressDisclosure : java/lang/Enum {
+	public static final field ANDROID_ANONYMIZED Lorg/aionlink/iccoa/AddressDisclosure;
+	public static final field AVAILABLE Lorg/aionlink/iccoa/AddressDisclosure;
+	public static final field UNAVAILABLE Lorg/aionlink/iccoa/AddressDisclosure;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/aionlink/iccoa/AddressDisclosure;
+	public static fun values ()[Lorg/aionlink/iccoa/AddressDisclosure;
+}
+
+public final class org/aionlink/iccoa/AdvertisementEvidence {
+	public static final field ADVERTISED_SERVICE Ljava/lang/String;
+	public static final field CLIENT_AUTH_INFO Ljava/lang/String;
+	public static final field CLIENT_INFO Ljava/lang/String;
+	public static final field GATT_SERVICE Ljava/lang/String;
+	public static final field INSTANCE Lorg/aionlink/iccoa/AdvertisementEvidence;
+	public static final field SERVER_INFO Ljava/lang/String;
+	public final fun getKnownCharacteristics ()Ljava/util/Set;
+	public final fun recognizedServices (Ljava/util/Collection;)Ljava/util/Set;
+}
+
+public final class org/aionlink/iccoa/BleBootstrapKt {
+	public static final fun validUnicastMac (Ljava/lang/String;)Z
+}
+
+public final class org/aionlink/iccoa/BootstrapDelivery {
+	public fun <init> ()V
+	public final fun acknowledge ()Lorg/aionlink/iccoa/ServerInfo;
+	public final fun clear ()V
+	public final fun response (Lorg/aionlink/iccoa/ServerInfo;)Lorg/aionlink/iccoa/ServerInfo;
+}
+
+public final class org/aionlink/iccoa/ClientInfo {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/aionlink/iccoa/PlatformP2pAddress;ZZ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/aionlink/iccoa/PlatformP2pAddress;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun encode ()[B
+	public final fun getUsesAnonymizedMetadata ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/iccoa/ExperimentalAuthCrypto {
+	public static final field INSTANCE Lorg/aionlink/iccoa/ExperimentalAuthCrypto;
+	public final fun decodePublicPoint ([B)Ljava/security/interfaces/ECPublicKey;
+	public final fun hkdfSha256 ([B[B[BI)[B
+	public final fun pinProof ([B[B[B)[B
+	public final fun sessionOpen ([B[B)[B
+	public final fun sessionSeal ([B[B)[B
+	public final fun verifyPeerAgreementSignature (Ljava/security/interfaces/ECPublicKey;[B[B[B[B[B)Z
+	public final fun verifyPeerProof ([B[B[B[B[B[B)Z
+	public final fun verifyPinProof ([B[B[B[B)Z
+}
+
+public final class org/aionlink/iccoa/ExperimentalAuthWire {
+	public static final field CLIENT_WORK_MODES I
+	public static final field FIRST_SEQUENCE J
+	public static final field INSTANCE Lorg/aionlink/iccoa/ExperimentalAuthWire;
+	public static final field MAX_BODY I
+	public static final field OBSERVED_CLIENT_WORK_MODES I
+	public final fun confirmFrame ([BJJ)[B
+	public final fun requestBody (Lorg/aionlink/iccoa/ExperimentalAuthWire$Request;)[B
+	public final fun requestFrame (Lorg/aionlink/iccoa/ExperimentalAuthWire$Request;JJ)[B
+	public final fun responseFrame ([BJ)Lorg/aionlink/iccoa/ExperimentalAuthWire$Response;
+}
+
+public final class org/aionlink/iccoa/ExperimentalAuthWire$Request {
+	public fun <init> (I[B[B[B[B[B[BLjava/lang/String;ZILjava/lang/String;Z)V
+	public synthetic fun <init> (I[B[B[B[B[B[BLjava/lang/String;ZILjava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAgreementPoint ()[B
+	public final fun getAgreementSignature ()[B
+	public final fun getAuthPoint ()[B
+	public final fun getClientId ()[B
+	public final fun getConfirmed ()Z
+	public final fun getModel ()Ljava/lang/String;
+	public final fun getNonce ()[B
+	public final fun getProductName ()Ljava/lang/String;
+	public final fun getProof ()[B
+	public final fun getVersion ()I
+	public final fun getWorkModes ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/iccoa/ExperimentalAuthWire$Response {
+	public final fun getAgreementPoint ()[B
+	public final fun getAgreementSignature ()[B
+	public final fun getAuthPoint ()[B
+	public final fun getNonce ()[B
+	public final fun getProof ()[B
+	public final fun getResult ()Ljava/lang/Integer;
+	public final fun getVersion ()Ljava/lang/Integer;
+	public final fun getWorkModes ()Ljava/lang/Integer;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/iccoa/ExperimentalNormalAuth : java/lang/AutoCloseable {
+	public fun <init> ([B[BLjava/lang/String;IZ)V
+	public synthetic fun <init> ([B[BLjava/lang/String;IZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public final fun confirmCipher (Ljava/lang/String;)[B
+	public final fun request ()Lorg/aionlink/iccoa/ExperimentalAuthWire$Request;
+	public final fun sessionKeyCopy ()[B
+	public fun toString ()Ljava/lang/String;
+	public final fun verify (Lorg/aionlink/iccoa/ExperimentalAuthWire$Response;)Lorg/aionlink/iccoa/PeerCheck;
+}
+
+public final class org/aionlink/iccoa/GattEvidence {
+	public static final field INSTANCE Lorg/aionlink/iccoa/GattEvidence;
+	public final fun summarize (Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lorg/aionlink/iccoa/GattInspection;
+}
+
+public final class org/aionlink/iccoa/GattInspection {
+	public fun <init> ()V
+	public fun <init> (Lorg/aionlink/iccoa/GattStage;Ljava/lang/String;IZLjava/util/List;Ljava/lang/Integer;Ljava/lang/String;)V
+	public synthetic fun <init> (Lorg/aionlink/iccoa/GattStage;Ljava/lang/String;IZLjava/util/List;Ljava/lang/Integer;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lorg/aionlink/iccoa/GattStage;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()I
+	public final fun component4 ()Z
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Ljava/lang/Integer;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (Lorg/aionlink/iccoa/GattStage;Ljava/lang/String;IZLjava/util/List;Ljava/lang/Integer;Ljava/lang/String;)Lorg/aionlink/iccoa/GattInspection;
+	public static synthetic fun copy$default (Lorg/aionlink/iccoa/GattInspection;Lorg/aionlink/iccoa/GattStage;Ljava/lang/String;IZLjava/util/List;Ljava/lang/Integer;Ljava/lang/String;ILjava/lang/Object;)Lorg/aionlink/iccoa/GattInspection;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Ljava/lang/String;
+	public final fun getKnownCharacteristics ()Ljava/util/List;
+	public final fun getPeerId ()Ljava/lang/String;
+	public final fun getServiceCount ()I
+	public final fun getStage ()Lorg/aionlink/iccoa/GattStage;
+	public final fun getStatusCode ()Ljava/lang/Integer;
+	public final fun getUnionSharePresent ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/iccoa/GattStage : java/lang/Enum {
+	public static final field CONNECTING Lorg/aionlink/iccoa/GattStage;
+	public static final field DISCONNECTED Lorg/aionlink/iccoa/GattStage;
+	public static final field DISCOVERING_SERVICES Lorg/aionlink/iccoa/GattStage;
+	public static final field ERROR Lorg/aionlink/iccoa/GattStage;
+	public static final field IDLE Lorg/aionlink/iccoa/GattStage;
+	public static final field INSPECTED Lorg/aionlink/iccoa/GattStage;
+	public static final field LINK_CONNECTED Lorg/aionlink/iccoa/GattStage;
+	public static final field TIMEOUT Lorg/aionlink/iccoa/GattStage;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/aionlink/iccoa/GattStage;
+	public static fun values ()[Lorg/aionlink/iccoa/GattStage;
+}
+
+public final class org/aionlink/iccoa/KnownGattCharacteristic {
+	public fun <init> (Ljava/lang/String;I)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun copy (Ljava/lang/String;I)Lorg/aionlink/iccoa/KnownGattCharacteristic;
+	public static synthetic fun copy$default (Lorg/aionlink/iccoa/KnownGattCharacteristic;Ljava/lang/String;IILjava/lang/Object;)Lorg/aionlink/iccoa/KnownGattCharacteristic;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getProperties ()I
+	public final fun getUuid ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/iccoa/NetworkMode : java/lang/Enum {
+	public static final field ACCESS_POINT Lorg/aionlink/iccoa/NetworkMode;
+	public static final field P2P Lorg/aionlink/iccoa/NetworkMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWireValue ()I
+	public static fun valueOf (Ljava/lang/String;)Lorg/aionlink/iccoa/NetworkMode;
+	public static fun values ()[Lorg/aionlink/iccoa/NetworkMode;
+}
+
+public final class org/aionlink/iccoa/NormalLinkReadiness : java/lang/Enum {
+	public static final field LOCAL_ADDRESS_UNAVAILABLE Lorg/aionlink/iccoa/NormalLinkReadiness;
+	public static final field READY Lorg/aionlink/iccoa/NormalLinkReadiness;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/aionlink/iccoa/NormalLinkReadiness;
+	public static fun values ()[Lorg/aionlink/iccoa/NormalLinkReadiness;
+}
+
+public final class org/aionlink/iccoa/NormalLinkReadinessKt {
+	public static final fun normalLinkReadiness (Ljava/lang/String;)Lorg/aionlink/iccoa/NormalLinkReadiness;
+}
+
+public final class org/aionlink/iccoa/ObservedUCarFrame {
+	public fun <init> (Lorg/aionlink/iccoa/ObservedUCarHeader;[B)V
+	public final fun bodyCopy ()[B
+	public final fun getHeader ()Lorg/aionlink/iccoa/ObservedUCarHeader;
+}
+
+public final class org/aionlink/iccoa/ObservedUCarHeader {
+	public fun <init> (IJJIIIIIII)V
+	public final fun component1 ()I
+	public final fun component10 ()I
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()I
+	public final fun component5 ()I
+	public final fun component6 ()I
+	public final fun component7 ()I
+	public final fun component8 ()I
+	public final fun component9 ()I
+	public final fun copy (IJJIIIIIII)Lorg/aionlink/iccoa/ObservedUCarHeader;
+	public static synthetic fun copy$default (Lorg/aionlink/iccoa/ObservedUCarHeader;IJJIIIIIIIILjava/lang/Object;)Lorg/aionlink/iccoa/ObservedUCarHeader;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAuthMessageLabel ()Ljava/lang/String;
+	public final fun getCategory ()I
+	public final fun getFormat ()I
+	public final fun getMessageType ()I
+	public final fun getMethod ()I
+	public final fun getReserved ()I
+	public final fun getSequence ()J
+	public final fun getSource ()I
+	public final fun getTimestampSeconds ()J
+	public final fun getTotalBytes ()I
+	public final fun getUnknownFlagBits ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/iccoa/PeerCheck : java/lang/Enum {
+	public static final field BAD_PROOF Lorg/aionlink/iccoa/PeerCheck;
+	public static final field BAD_SIGNATURE Lorg/aionlink/iccoa/PeerCheck;
+	public static final field BAD_VERSION_OR_RESULT Lorg/aionlink/iccoa/PeerCheck;
+	public static final field MISSING_OR_INVALID_FIELDS Lorg/aionlink/iccoa/PeerCheck;
+	public static final field VERIFIED_PROOF_AND_SIGNATURE Lorg/aionlink/iccoa/PeerCheck;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/aionlink/iccoa/PeerCheck;
+	public static fun values ()[Lorg/aionlink/iccoa/PeerCheck;
+}
+
+public final class org/aionlink/iccoa/PlatformP2pAddress {
+	public static final field Companion Lorg/aionlink/iccoa/PlatformP2pAddress$Companion;
+	public synthetic fun <init> (Ljava/lang/String;Lorg/aionlink/iccoa/AddressDisclosure;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun forClientInfo (Z)Ljava/lang/String;
+	public final fun getDisclosure ()Lorg/aionlink/iccoa/AddressDisclosure;
+	public final fun realValueOrNull ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/iccoa/PlatformP2pAddress$Companion {
+	public final fun fromPlatform (Ljava/lang/String;)Lorg/aionlink/iccoa/PlatformP2pAddress;
+}
+
+public final class org/aionlink/iccoa/ServerInfo {
+	public static final field Companion Lorg/aionlink/iccoa/ServerInfo$Companion;
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Integer;Lorg/aionlink/iccoa/NetworkMode;Lorg/aionlink/iccoa/ServerPortStatus;Lorg/aionlink/iccoa/ServerPortRange;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getFrequency ()I
+	public final fun getMac ()Ljava/lang/String;
+	public final fun getMode ()Lorg/aionlink/iccoa/NetworkMode;
+	public final fun getPassphrase ()Ljava/lang/String;
+	public final fun getPort ()Ljava/lang/Integer;
+	public final fun getPortRange ()Lorg/aionlink/iccoa/ServerPortRange;
+	public final fun getPortStatus ()Lorg/aionlink/iccoa/ServerPortStatus;
+	public final fun getSsid ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/iccoa/ServerInfo$Companion {
+	public final fun parse ([B)Lorg/aionlink/iccoa/ServerInfo;
+	public final fun parseForNetwork ([B)Lorg/aionlink/iccoa/ServerInfo;
+}
+
+public final class org/aionlink/iccoa/ServerInfoException : java/lang/IllegalArgumentException {
+	public fun <init> (Lorg/aionlink/iccoa/ServerInfoFault;)V
+	public final fun getFault ()Lorg/aionlink/iccoa/ServerInfoFault;
+}
+
+public final class org/aionlink/iccoa/ServerInfoFault : java/lang/Enum {
+	public static final field FREQUENCY Lorg/aionlink/iccoa/ServerInfoFault;
+	public static final field JSON Lorg/aionlink/iccoa/ServerInfoFault;
+	public static final field MAC Lorg/aionlink/iccoa/ServerInfoFault;
+	public static final field MODE Lorg/aionlink/iccoa/ServerInfoFault;
+	public static final field PORT Lorg/aionlink/iccoa/ServerInfoFault;
+	public static final field PSK Lorg/aionlink/iccoa/ServerInfoFault;
+	public static final field REQUIRED_FIELDS Lorg/aionlink/iccoa/ServerInfoFault;
+	public static final field SIZE Lorg/aionlink/iccoa/ServerInfoFault;
+	public static final field SSID Lorg/aionlink/iccoa/ServerInfoFault;
+	public static final field UTF8 Lorg/aionlink/iccoa/ServerInfoFault;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/aionlink/iccoa/ServerInfoFault;
+	public static fun values ()[Lorg/aionlink/iccoa/ServerInfoFault;
+}
+
+public final class org/aionlink/iccoa/ServerPort {
+	public static final field Companion Lorg/aionlink/iccoa/ServerPort$Companion;
+	public synthetic fun <init> (Ljava/lang/Integer;Lorg/aionlink/iccoa/ServerPortStatus;Lorg/aionlink/iccoa/ServerPortRange;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lorg/aionlink/iccoa/ServerPortStatus;
+	public final fun component3 ()Lorg/aionlink/iccoa/ServerPortRange;
+	public final fun copy (Ljava/lang/Integer;Lorg/aionlink/iccoa/ServerPortStatus;Lorg/aionlink/iccoa/ServerPortRange;)Lorg/aionlink/iccoa/ServerPort;
+	public static synthetic fun copy$default (Lorg/aionlink/iccoa/ServerPort;Ljava/lang/Integer;Lorg/aionlink/iccoa/ServerPortStatus;Lorg/aionlink/iccoa/ServerPortRange;ILjava/lang/Object;)Lorg/aionlink/iccoa/ServerPort;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRange ()Lorg/aionlink/iccoa/ServerPortRange;
+	public final fun getStatus ()Lorg/aionlink/iccoa/ServerPortStatus;
+	public final fun getValue ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/iccoa/ServerPort$Companion {
+	public final fun inspect (Ljava/lang/Object;)Lorg/aionlink/iccoa/ServerPort;
+}
+
+public final class org/aionlink/iccoa/ServerPortRange : java/lang/Enum {
+	public static final field ABOVE_MAX Lorg/aionlink/iccoa/ServerPortRange;
+	public static final field NEGATIVE Lorg/aionlink/iccoa/ServerPortRange;
+	public static final field NONE Lorg/aionlink/iccoa/ServerPortRange;
+	public static final field OVERFLOW Lorg/aionlink/iccoa/ServerPortRange;
+	public static final field ZERO Lorg/aionlink/iccoa/ServerPortRange;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/aionlink/iccoa/ServerPortRange;
+	public static fun values ()[Lorg/aionlink/iccoa/ServerPortRange;
+}
+
+public final class org/aionlink/iccoa/ServerPortStatus : java/lang/Enum {
+	public static final field EMPTY Lorg/aionlink/iccoa/ServerPortStatus;
+	public static final field MISSING Lorg/aionlink/iccoa/ServerPortStatus;
+	public static final field NON_INTEGER Lorg/aionlink/iccoa/ServerPortStatus;
+	public static final field OUT_OF_RANGE Lorg/aionlink/iccoa/ServerPortStatus;
+	public static final field UNSUPPORTED_TYPE Lorg/aionlink/iccoa/ServerPortStatus;
+	public static final field VALID Lorg/aionlink/iccoa/ServerPortStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/aionlink/iccoa/ServerPortStatus;
+	public static fun values ()[Lorg/aionlink/iccoa/ServerPortStatus;
+}
+
+public final class org/aionlink/iccoa/UCarFrameReader {
+	public static final field DEFAULT_ANALYSIS_LIMIT I
+	public static final field HEADER_BYTES I
+	public static final field INSTANCE Lorg/aionlink/iccoa/UCarFrameReader;
+	public final fun crc16Arc ([BI)I
+	public static synthetic fun crc16Arc$default (Lorg/aionlink/iccoa/UCarFrameReader;[BIILjava/lang/Object;)I
+	public final fun header ([BI)Lorg/aionlink/iccoa/ObservedUCarHeader;
+	public static synthetic fun header$default (Lorg/aionlink/iccoa/UCarFrameReader;[BIILjava/lang/Object;)Lorg/aionlink/iccoa/ObservedUCarHeader;
+	public final fun read (Ljava/io/InputStream;I)Lorg/aionlink/iccoa/ObservedUCarFrame;
+	public static synthetic fun read$default (Lorg/aionlink/iccoa/UCarFrameReader;Ljava/io/InputStream;IILjava/lang/Object;)Lorg/aionlink/iccoa/ObservedUCarFrame;
+}
+
+public final class org/aionlink/iccoa/UCarFrameWriter {
+	public static final field CATEGORY_ACK I
+	public static final field CATEGORY_AUTH I
+	public static final field CATEGORY_CONTROL I
+	public static final field FORMAT_PB3 I
+	public static final field FORMAT_RAW I
+	public static final field INSTANCE Lorg/aionlink/iccoa/UCarFrameWriter;
+	public static final field SOURCE_PHONE I
+	public static final field TYPE_REQ I
+	public static final field TYPE_RES I
+	public static final field TYPE_SEND I
+	public static final field TYPE_SEND_SYNC I
+	public final fun flags (III)I
+	public final fun frame (III[BJJ)[B
+	public final fun varint (Ljava/io/ByteArrayOutputStream;J)V
+	public final fun varintField (IJ)[B
+}
+
+public final class org/aionlink/iccoa/UsbAccessoryIdentity {
+	public static final field INSTANCE Lorg/aionlink/iccoa/UsbAccessoryIdentity;
+	public final fun isObservedIccoa (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
+}
+
+public final class org/aionlink/iccoa/UsbChannelStartup {
+	public static final field INSTANCE Lorg/aionlink/iccoa/UsbChannelStartup;
+	public final fun request (I)Lkotlin/Pair;
+}
+
+public final class org/aionlink/iccoa/UsbControlMetadata {
+	public fun <init> (Ljava/lang/Integer;III)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun copy (Ljava/lang/Integer;III)Lorg/aionlink/iccoa/UsbControlMetadata;
+	public static synthetic fun copy$default (Lorg/aionlink/iccoa/UsbControlMetadata;Ljava/lang/Integer;IIIILjava/lang/Object;)Lorg/aionlink/iccoa/UsbControlMetadata;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChannelId ()I
+	public final fun getKnownPort ()Ljava/lang/Integer;
+	public final fun getMessageType ()I
+	public final fun getRole ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/iccoa/UsbMuxDecoder {
+	public static final field Companion Lorg/aionlink/iccoa/UsbMuxDecoder$Companion;
+	public fun <init> ()V
+	public fun <init> (I)V
+	public synthetic fun <init> (IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun accept ([BI)Ljava/util/List;
+	public static synthetic fun accept$default (Lorg/aionlink/iccoa/UsbMuxDecoder;[BIILjava/lang/Object;)Ljava/util/List;
+	public final fun getHasPartialFrame ()Z
+}
+
+public final class org/aionlink/iccoa/UsbMuxDecoder$Companion {
+	public final fun getKNOWN_PORTS ()Ljava/util/Set;
+}
+
+public final class org/aionlink/iccoa/UsbPacketMetadata {
+	public fun <init> (IILorg/aionlink/iccoa/UsbControlMetadata;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()Lorg/aionlink/iccoa/UsbControlMetadata;
+	public final fun copy (IILorg/aionlink/iccoa/UsbControlMetadata;)Lorg/aionlink/iccoa/UsbPacketMetadata;
+	public static synthetic fun copy$default (Lorg/aionlink/iccoa/UsbPacketMetadata;IILorg/aionlink/iccoa/UsbControlMetadata;ILjava/lang/Object;)Lorg/aionlink/iccoa/UsbPacketMetadata;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChannel ()I
+	public final fun getControl ()Lorg/aionlink/iccoa/UsbControlMetadata;
+	public final fun getDeclaredBytes ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/projection/CarDisplayMode {
+	public fun <init> (IIIII)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun component5 ()I
+	public final fun copy (IIIII)Lorg/aionlink/projection/CarDisplayMode;
+	public static synthetic fun copy$default (Lorg/aionlink/projection/CarDisplayMode;IIIIIILjava/lang/Object;)Lorg/aionlink/projection/CarDisplayMode;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDpi ()I
+	public final fun getFps ()I
+	public final fun getHeight ()I
+	public final fun getMode ()I
+	public final fun getWidth ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/projection/EncodeTarget {
+	public fun <init> (IIIILjava/lang/String;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (IIIILjava/lang/String;)Lorg/aionlink/projection/EncodeTarget;
+	public static synthetic fun copy$default (Lorg/aionlink/projection/EncodeTarget;IIIILjava/lang/String;ILjava/lang/Object;)Lorg/aionlink/projection/EncodeTarget;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBitrate ()I
+	public final fun getFps ()I
+	public final fun getHeight ()I
+	public final fun getSource ()Ljava/lang/String;
+	public final fun getWidth ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/projection/TsRtpStreamer {
+	public static final field AUDIO_PID I
+	public static final field Companion Lorg/aionlink/projection/TsRtpStreamer$Companion;
+	public static final field PMT_PID I
+	public static final field TS_PER_RTP I
+	public static final field TS_SIZE I
+	public static final field VIDEO_PID I
+	public fun <init> (Lkotlin/jvm/functions/Function1;IZZ)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function1;IZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAccessUnits ()J
+	public final fun getAudioFrames ()J
+	public final fun getDatagramsSent ()J
+	public final fun onAccessUnit ([BJZ)V
+	public final fun onAudioFrame ([BJ)V
+	public final fun onPcm16Le ([BJ)V
+}
+
+public final class org/aionlink/projection/TsRtpStreamer$Companion {
+	public final fun adtsHeader (III)[B
+	public static synthetic fun adtsHeader$default (Lorg/aionlink/projection/TsRtpStreamer$Companion;IIIILjava/lang/Object;)[B
+	public final fun crc32Mpeg ([BII)I
+	public final fun tcpFrame ([B)[B
+}
+
+public abstract class org/aionlink/projection/UibcEvent {
+}
+
+public final class org/aionlink/projection/UibcEvent$Key : org/aionlink/projection/UibcEvent {
+	public fun <init> (III)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun copy (III)Lorg/aionlink/projection/UibcEvent$Key;
+	public static synthetic fun copy$default (Lorg/aionlink/projection/UibcEvent$Key;IIIILjava/lang/Object;)Lorg/aionlink/projection/UibcEvent$Key;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAction ()I
+	public final fun getKeyCode ()I
+	public final fun getMetaState ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/projection/UibcEvent$Pointer {
+	public fun <init> (III)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun copy (III)Lorg/aionlink/projection/UibcEvent$Pointer;
+	public static synthetic fun copy$default (Lorg/aionlink/projection/UibcEvent$Pointer;IIIILjava/lang/Object;)Lorg/aionlink/projection/UibcEvent$Pointer;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()I
+	public final fun getX ()I
+	public final fun getY ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/projection/UibcEvent$Touch : org/aionlink/projection/UibcEvent {
+	public fun <init> (IIILjava/util/List;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Ljava/util/List;
+	public final fun copy (IIILjava/util/List;)Lorg/aionlink/projection/UibcEvent$Touch;
+	public static synthetic fun copy$default (Lorg/aionlink/projection/UibcEvent$Touch;IIILjava/util/List;ILjava/lang/Object;)Lorg/aionlink/projection/UibcEvent$Touch;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAction ()I
+	public final fun getHeight ()I
+	public final fun getPointers ()Ljava/util/List;
+	public final fun getWidth ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/projection/UibcMapper {
+	public static final field INSTANCE Lorg/aionlink/projection/UibcMapper;
+	public final fun map (IIIIII)Lkotlin/Pair;
+}
+
+public final class org/aionlink/projection/UibcParser {
+	public fun <init> ()V
+	public final fun feed (Ljava/lang/String;)Ljava/util/List;
+	public final fun parse (Ljava/lang/String;)Lorg/aionlink/projection/UibcEvent;
+}
+
+public final class org/aionlink/projection/UibcServer : java/lang/AutoCloseable {
+	public static final field Companion Lorg/aionlink/projection/UibcServer$Companion;
+	public static final field PORT I
+	public fun <init> (Ljava/net/InetAddress;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/net/InetAddress;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public final fun getBoundPort ()I
+	public final fun getEvents ()I
+	public final fun start ()V
+}
+
+public final class org/aionlink/projection/UibcServer$Companion {
+}
+
+public final class org/aionlink/projection/WfdClientRtp {
+	public fun <init> (IZ)V
+	public final fun component1 ()I
+	public final fun component2 ()Z
+	public final fun copy (IZ)Lorg/aionlink/projection/WfdClientRtp;
+	public static synthetic fun copy$default (Lorg/aionlink/projection/WfdClientRtp;IZILjava/lang/Object;)Lorg/aionlink/projection/WfdClientRtp;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPort ()I
+	public final fun getTcp ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/projection/WfdFormats {
+	public static final field AAC_48K_STEREO Ljava/lang/String;
+	public static final field INSTANCE Lorg/aionlink/projection/WfdFormats;
+	public static final field LPCM_48K_STEREO Ljava/lang/String;
+	public static final field UIBC_CAPABILITY Ljava/lang/String;
+	public final fun chooseAudio (Ljava/lang/String;)Ljava/lang/String;
+	public final fun chooseVideo (Ljava/lang/String;Lorg/aionlink/projection/WfdFormats$Preference;)Lorg/aionlink/projection/WfdVideoMode;
+	public static synthetic fun chooseVideo$default (Lorg/aionlink/projection/WfdFormats;Ljava/lang/String;Lorg/aionlink/projection/WfdFormats$Preference;ILjava/lang/Object;)Lorg/aionlink/projection/WfdVideoMode;
+	public final fun clientRtpPorts (Ljava/lang/String;)Lorg/aionlink/projection/WfdClientRtp;
+	public final fun encodeTarget (Lorg/aionlink/projection/WfdVideoMode;Lorg/aionlink/projection/CarDisplayMode;Z)Lorg/aionlink/projection/EncodeTarget;
+	public final fun parseCarDisplayMode (Ljava/lang/String;)Lorg/aionlink/projection/CarDisplayMode;
+	public final fun relayBitrate (III)I
+	public final fun safeExcerpt (Ljava/lang/String;)Ljava/lang/String;
+	public final fun sinkSupportsUibc (Ljava/lang/String;)Z
+	public final fun videoBitrate (III)I
+}
+
+public final class org/aionlink/projection/WfdFormats$Preference : java/lang/Enum {
+	public static final field DEFAULT Lorg/aionlink/projection/WfdFormats$Preference;
+	public static final field FULL_HD Lorg/aionlink/projection/WfdFormats$Preference;
+	public static final field HIGH_FRAME_RATE Lorg/aionlink/projection/WfdFormats$Preference;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/aionlink/projection/WfdFormats$Preference;
+	public static fun values ()[Lorg/aionlink/projection/WfdFormats$Preference;
+}
+
+public final class org/aionlink/projection/WfdPlay {
+	public fun <init> (Ljava/net/InetAddress;ILorg/aionlink/projection/WfdVideoMode;Ljava/lang/String;ZLjava/net/Socket;Lorg/aionlink/projection/CarDisplayMode;)V
+	public synthetic fun <init> (Ljava/net/InetAddress;ILorg/aionlink/projection/WfdVideoMode;Ljava/lang/String;ZLjava/net/Socket;Lorg/aionlink/projection/CarDisplayMode;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/net/InetAddress;
+	public final fun component2 ()I
+	public final fun component3 ()Lorg/aionlink/projection/WfdVideoMode;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Z
+	public final fun component6 ()Ljava/net/Socket;
+	public final fun component7 ()Lorg/aionlink/projection/CarDisplayMode;
+	public final fun copy (Ljava/net/InetAddress;ILorg/aionlink/projection/WfdVideoMode;Ljava/lang/String;ZLjava/net/Socket;Lorg/aionlink/projection/CarDisplayMode;)Lorg/aionlink/projection/WfdPlay;
+	public static synthetic fun copy$default (Lorg/aionlink/projection/WfdPlay;Ljava/net/InetAddress;ILorg/aionlink/projection/WfdVideoMode;Ljava/lang/String;ZLjava/net/Socket;Lorg/aionlink/projection/CarDisplayMode;ILjava/lang/Object;)Lorg/aionlink/projection/WfdPlay;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAudioCodec ()Ljava/lang/String;
+	public final fun getCarDisplay ()Lorg/aionlink/projection/CarDisplayMode;
+	public final fun getMode ()Lorg/aionlink/projection/WfdVideoMode;
+	public final fun getRtpPort ()I
+	public final fun getRtpTcp ()Ljava/net/Socket;
+	public final fun getSink ()Ljava/net/InetAddress;
+	public final fun getUibc ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/projection/WfdSource : java/lang/AutoCloseable {
+	public static final field Companion Lorg/aionlink/projection/WfdSource$Companion;
+	public static final field RTP_SERVER_PORT I
+	public static final field RTSP_PORT I
+	public fun <init> (Ljava/net/InetAddress;IILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/net/InetAddress;IILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public final fun getBoundPort ()I
+	public final fun start ()V
+}
+
+public final class org/aionlink/projection/WfdSource$Companion {
+	public final fun getM3_PARAMETERS ()Ljava/util/List;
+}
+
+public final class org/aionlink/projection/WfdSource$Message {
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;)V
+	public final fun getBody ()Ljava/lang/String;
+	public final fun getCseq ()Ljava/lang/Integer;
+	public final fun getHeaders ()Ljava/util/Map;
+	public final fun getMethod ()Ljava/lang/String;
+	public final fun getStartLine ()Ljava/lang/String;
+	public final fun getStatus ()Ljava/lang/Integer;
+	public final fun isResponse ()Z
+	public final fun parameters ()Ljava/util/Map;
+}
+
+public final class org/aionlink/projection/WfdStatus {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/aionlink/projection/WfdStatus;
+	public static synthetic fun copy$default (Lorg/aionlink/projection/WfdStatus;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lorg/aionlink/projection/WfdStatus;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCarDisplayMode ()Ljava/lang/String;
+	public final fun getDetail ()Ljava/lang/String;
+	public final fun getSinkAudioCodecs ()Ljava/lang/String;
+	public final fun getSinkOther ()Ljava/lang/String;
+	public final fun getSinkRtpPorts ()Ljava/lang/String;
+	public final fun getSinkUibc ()Ljava/lang/String;
+	public final fun getSinkVideoFormats ()Ljava/lang/String;
+	public final fun getStage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/projection/WfdVideoMode {
+	public fun <init> (IIIIII)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun component5 ()I
+	public final fun component6 ()I
+	public final fun copy (IIIIII)Lorg/aionlink/projection/WfdVideoMode;
+	public static synthetic fun copy$default (Lorg/aionlink/projection/WfdVideoMode;IIIIIIILjava/lang/Object;)Lorg/aionlink/projection/WfdVideoMode;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCeaIndex ()I
+	public final fun getFps ()I
+	public final fun getHeight ()I
+	public final fun getLevel ()I
+	public final fun getProfile ()I
+	public final fun getWidth ()I
+	public fun hashCode ()I
+	public final fun m4Value ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class org/aionlink/protocol/NegotiationResult {
+}
+
+public final class org/aionlink/protocol/NegotiationResult$Unsupported : org/aionlink/protocol/NegotiationResult {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lorg/aionlink/protocol/NegotiationResult$Unsupported;
+	public static synthetic fun copy$default (Lorg/aionlink/protocol/NegotiationResult$Unsupported;Ljava/lang/String;ILjava/lang/Object;)Lorg/aionlink/protocol/NegotiationResult$Unsupported;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/protocol/Peer {
+	public fun <init> (Ljava/lang/String;Lorg/aionlink/protocol/TransportKind;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lorg/aionlink/protocol/TransportKind;
+	public final fun copy (Ljava/lang/String;Lorg/aionlink/protocol/TransportKind;)Lorg/aionlink/protocol/Peer;
+	public static synthetic fun copy$default (Lorg/aionlink/protocol/Peer;Ljava/lang/String;Lorg/aionlink/protocol/TransportKind;ILjava/lang/Object;)Lorg/aionlink/protocol/Peer;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEphemeralId ()Ljava/lang/String;
+	public final fun getTransport ()Lorg/aionlink/protocol/TransportKind;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class org/aionlink/protocol/ProtocolAdapter {
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun negotiate (Lorg/aionlink/protocol/Peer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class org/aionlink/protocol/Transport {
+	public abstract fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getKind ()Lorg/aionlink/protocol/TransportKind;
+}
+
+public final class org/aionlink/protocol/TransportKind : java/lang/Enum {
+	public static final field BLE Lorg/aionlink/protocol/TransportKind;
+	public static final field BLUETOOTH_CLASSIC Lorg/aionlink/protocol/TransportKind;
+	public static final field USB Lorg/aionlink/protocol/TransportKind;
+	public static final field WIFI Lorg/aionlink/protocol/TransportKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/aionlink/protocol/TransportKind;
+	public static fun values ()[Lorg/aionlink/protocol/TransportKind;
+}
+
+public final class org/aionlink/usb/UsbStatus {
+	public static final field INSTANCE Lorg/aionlink/usb/UsbStatus;
+	public static final field status Ljava/lang/String;
+}
+
+public final class org/aionlink/wifi/CarAppMessages {
+	public static final field APP_ID I
+	public static final field ICON_PNG_BASE64 Ljava/lang/String;
+	public static final field INSTANCE Lorg/aionlink/wifi/CarAppMessages;
+	public static final field PRODUCT_ID I
+	public final fun appDetail ()[B
+	public final fun appList ()[B
+	public final fun appState ([B)[B
+}
+
+public final class org/aionlink/wifi/CarConfigSummary {
+	public static final field INSTANCE Lorg/aionlink/wifi/CarConfigSummary;
+	public final fun of ([B)Ljava/lang/String;
+}
+
+public final class org/aionlink/wifi/CarFrame {
+	public fun <init> (III)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun copy (III)Lorg/aionlink/wifi/CarFrame;
+	public static synthetic fun copy$default (Lorg/aionlink/wifi/CarFrame;IIIILjava/lang/Object;)Lorg/aionlink/wifi/CarFrame;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCategory ()I
+	public final fun getMessageType ()I
+	public final fun getMethod ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/wifi/ControlChannelStatus {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;IIIILjava/util/List;ILjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;IIIILjava/util/List;ILjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun component5 ()I
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()I
+	public final fun component8 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;IIIILjava/util/List;ILjava/lang/String;)Lorg/aionlink/wifi/ControlChannelStatus;
+	public static synthetic fun copy$default (Lorg/aionlink/wifi/ControlChannelStatus;Ljava/lang/String;IIIILjava/util/List;ILjava/lang/String;ILjava/lang/Object;)Lorg/aionlink/wifi/ControlChannelStatus;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAcksSent ()I
+	public final fun getCarConfig ()Ljava/lang/String;
+	public final fun getDecryptFailures ()I
+	public final fun getHeartbeatsReceived ()I
+	public final fun getHeartbeatsSent ()I
+	public final fun getLastMethods ()Ljava/util/List;
+	public final fun getReceived ()I
+	public final fun getStage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/wifi/ExperimentalAuthExchange {
+	public static final field INSTANCE Lorg/aionlink/wifi/ExperimentalAuthExchange;
+	public final fun run (Ljava/net/Socket;Ljava/net/InetAddress;I[B[BLjava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
+	public static synthetic fun run$default (Lorg/aionlink/wifi/ExperimentalAuthExchange;Ljava/net/Socket;Ljava/net/InetAddress;I[B[BLjava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/String;
+}
+
+public final class org/aionlink/wifi/OneShotTcpProbe {
+	public static final field INSTANCE Lorg/aionlink/wifi/OneShotTcpProbe;
+	public final fun check (Ljava/net/Socket;Ljava/net/InetAddress;IILkotlin/jvm/functions/Function1;)Lorg/aionlink/wifi/TcpProbeResult;
+}
+
+public final class org/aionlink/wifi/P2pSourceAddress {
+	public static final field INSTANCE Lorg/aionlink/wifi/P2pSourceAddress;
+	public final fun select (Ljava/net/InetAddress;Ljava/util/List;)Ljava/net/InetAddress;
+}
+
+public final class org/aionlink/wifi/P2pSourceAddress$Candidate {
+	public fun <init> (Ljava/net/InetAddress;I)V
+	public final fun component1 ()Ljava/net/InetAddress;
+	public final fun component2 ()I
+	public final fun copy (Ljava/net/InetAddress;I)Lorg/aionlink/wifi/P2pSourceAddress$Candidate;
+	public static synthetic fun copy$default (Lorg/aionlink/wifi/P2pSourceAddress$Candidate;Ljava/net/InetAddress;IILjava/lang/Object;)Lorg/aionlink/wifi/P2pSourceAddress$Candidate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Ljava/net/InetAddress;
+	public final fun getPrefixLength ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/wifi/SessionControlServer : java/lang/AutoCloseable {
+	public static final field CAR_SILENCE_MS I
+	public static final field Companion Lorg/aionlink/wifi/SessionControlServer$Companion;
+	public static final field MEDIA_PORT I
+	public static final field METHOD_APP_STATE_CHANGED I
+	public static final field METHOD_CAR_TO_BACKGROUND I
+	public static final field METHOD_CAR_TO_FOREGROUND I
+	public static final field METHOD_CUSTOM_KEY_EVENT I
+	public static final field METHOD_DISCONNECT I
+	public static final field METHOD_GET_APP_DETAIL_REQUEST I
+	public static final field METHOD_GET_APP_DETAIL_RESPONSE I
+	public static final field METHOD_GET_APP_LIST_REQUEST I
+	public static final field METHOD_GET_APP_LIST_RESPONSE I
+	public static final field METHOD_GET_CONFIG_REQUEST I
+	public static final field METHOD_GET_CONFIG_RESPONSE I
+	public static final field METHOD_HEARTBEAT I
+	public static final field METHOD_INVOKE_APP I
+	public static final field PORT I
+	public static final field SENSOR_PORT I
+	public fun <init> (Ljava/net/InetAddress;[BIZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/net/InetAddress;[BIZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public final fun getBoundPort ()I
+	public final fun start ()V
+}
+
+public final class org/aionlink/wifi/SessionControlServer$Companion {
+	public final fun getLOST_STAGES ()Ljava/util/Set;
+	public final fun methodName (I)Ljava/lang/String;
+}
+
+public final class org/aionlink/wifi/TcpProbeResult : java/lang/Enum {
+	public static final field BIND_FAILED Lorg/aionlink/wifi/TcpProbeResult;
+	public static final field CONNECT_FAILED Lorg/aionlink/wifi/TcpProbeResult;
+	public static final field IO_FAILURE Lorg/aionlink/wifi/TcpProbeResult;
+	public static final field NO_ROUTE Lorg/aionlink/wifi/TcpProbeResult;
+	public static final field OPEN Lorg/aionlink/wifi/TcpProbeResult;
+	public static final field TIMEOUT Lorg/aionlink/wifi/TcpProbeResult;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/aionlink/wifi/TcpProbeResult;
+	public static fun values ()[Lorg/aionlink/wifi/TcpProbeResult;
+}
+

@@ -23,7 +23,10 @@ cp -a --reflink=auto "$cache" "$work/$cache"
  # kotlin-stdlib's own Maven dependency, which Gradle resolves for every consumer.
  annotations=$d/annotations-13.0.jar
  if [[ ! -f $annotations ]]; then
-   curl -fsSL --retry 3 "${QA33_MAVEN:-https://repo.maven.apache.org/maven2}/org/jetbrains/annotations/13.0/annotations-13.0.jar" -o "$annotations"
+   # Maven Central answers CI runners with 429 at busy times: try Google's mirror of it as well. The digest below decides.
+   for maven in ${QA33_MAVEN:-https://maven-central.storage-download.googleapis.com/maven2 https://repo.maven.apache.org/maven2}; do
+     curl -fsSL --retry 3 "$maven/org/jetbrains/annotations/13.0/annotations-13.0.jar" -o "$annotations" && break
+   done
  fi
  echo "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478  $annotations" | sha256sum -c -
  aar=$scratch/aar

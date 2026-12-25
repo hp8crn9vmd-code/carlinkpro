@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from dependency_cache import fetch, MAVEN
+from dependency_cache import fetch, fetch_any, MAVEN, MIRROR
 
 class CacheTests(unittest.TestCase):
     def setUp(self):
@@ -62,6 +62,27 @@ class CacheTests(unittest.TestCase):
         with patch("dependency_cache.subprocess.run", side_effect=subprocess.CalledProcessError(22, ["curl"])):
             with self.assertRaises(subprocess.CalledProcessError):
                 fetch(self.url, self.path, self.digest)
+        self.assertFalse(self.path.exists())
+
+    def test_mirror_first_then_maven_central(self):
+        urls = []
+        def download(cmd, check):
+            urls.append(cmd[-3])
+            if cmd[-3].startswith(MIRROR):
+                raise subprocess.CalledProcessError(22, ["curl"])
+            Path(cmd[-1]).write_bytes(self.data)
+        with patch("dependency_cache.subprocess.run", side_effect=download):
+            fetch_any(self.url, self.path, self.digest)
+        self.assertEqual(urls, [MIRROR + "test.jar", self.url])
+        self.assertEqual(self.path.read_bytes(), self.data)
+
+    def test_wrong_file_from_mirror_is_an_error(self):
+        def download(cmd, check):
+            Path(cmd[-1]).write_bytes(b"wrong")
+        with patch("dependency_cache.subprocess.run", side_effect=download) as run:
+            with self.assertRaisesRegex(ValueError, "mismatch"):
+                fetch_any(self.url, self.path, self.digest)
+            self.assertEqual(run.call_count, 1)
         self.assertFalse(self.path.exists())
 
 if __name__ == "__main__":

@@ -1,0 +1,521 @@
+public final class carlinkpro/AndroidProjection : java/lang/AutoCloseable {
+	public fun <init> (Landroid/media/projection/MediaProjection;IZLkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Landroid/media/projection/MediaProjection;IZLkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public final fun run (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILcarlinkpro/SessionOptions;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lcarlinkpro/End;
+	public static synthetic fun run$default (Lcarlinkpro/AndroidProjection;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILcarlinkpro/SessionOptions;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcarlinkpro/End;
+}
+
+public final class carlinkpro/AndroidRoutesKt {
+	public static final fun openAccessory (Landroid/hardware/usb/UsbManager;Landroid/hardware/usb/UsbAccessory;)Lcarlinkpro/UsbRoute;
+}
+
+public final class carlinkpro/AndroidTrust {
+	public fun <init> (Landroid/content/Context;Ljava/lang/String;)V
+	public final fun authorize (Ljava/lang/String;Lcarlinkpro/Route;Ljava/lang/String;Lkotlin/jvm/functions/Function2;)Lcarlinkpro/Grant;
+	public final fun forget (Ljava/lang/String;Lcarlinkpro/TransportKind;)Z
+}
+
+public final class carlinkpro/WirelessLink : java/lang/AutoCloseable {
+	public fun <init> (Landroid/content/Context;Landroid/bluetooth/BluetoothDevice;ZLjava/net/Inet4Address;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Landroid/content/Context;Landroid/bluetooth/BluetoothDevice;ZLjava/net/Inet4Address;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public final fun getBootstrap ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getNetwork ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun route ()Lcarlinkpro/Route;
+}
+
+public final class carlinkpro/sdk/Audio : java/lang/Enum {
+	public static final field AAC_ADTS Lcarlinkpro/sdk/Audio;
+	public static final field NONE Lcarlinkpro/sdk/Audio;
+	public static final field PCM16_LE Lcarlinkpro/sdk/Audio;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcarlinkpro/sdk/Audio;
+	public static fun values ()[Lcarlinkpro/sdk/Audio;
+}
+
+public final class carlinkpro/sdk/AutoDiscovery : java/lang/AutoCloseable {
+	public fun <init> (Landroid/content/Context;Lcarlinkpro/sdk/DiscoveryListener;)V
+	public fun close ()V
+	public final fun refreshUsb ()V
+	public final fun start (Z)Lcarlinkpro/sdk/AutoDiscovery;
+	public static synthetic fun start$default (Lcarlinkpro/sdk/AutoDiscovery;ZILjava/lang/Object;)Lcarlinkpro/sdk/AutoDiscovery;
+}
+
+public final class carlinkpro/sdk/Avc : java/lang/Enum {
+	public static final field BASELINE Lcarlinkpro/sdk/Avc;
+	public static final field CONSTRAINED_BASELINE Lcarlinkpro/sdk/Avc;
+	public static final field CONSTRAINED_HIGH Lcarlinkpro/sdk/Avc;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcarlinkpro/sdk/Avc;
+	public static fun values ()[Lcarlinkpro/sdk/Avc;
+}
+
+public final class carlinkpro/sdk/Diagnostics {
+	public fun <init> (Lcarlinkpro/sdk/Mode;Ljava/util/List;JJJJ)V
+	public final fun component1 ()Lcarlinkpro/sdk/Mode;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()J
+	public final fun component4 ()J
+	public final fun component5 ()J
+	public final fun component6 ()J
+	public final fun copy (Lcarlinkpro/sdk/Mode;Ljava/util/List;JJJJ)Lcarlinkpro/sdk/Diagnostics;
+	public static synthetic fun copy$default (Lcarlinkpro/sdk/Diagnostics;Lcarlinkpro/sdk/Mode;Ljava/util/List;JJJJILjava/lang/Object;)Lcarlinkpro/sdk/Diagnostics;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAudioPackets ()J
+	public final fun getCallbackErrors ()J
+	public final fun getDropped ()J
+	public final fun getEvents ()Ljava/util/List;
+	public final fun getMode ()Lcarlinkpro/sdk/Mode;
+	public final fun getVideoFrames ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class carlinkpro/sdk/DiscoveryListener {
+	public abstract fun onDetached (Landroid/hardware/usb/UsbAccessory;)V
+	public abstract fun onUnavailable (Lcarlinkpro/sdk/Mode;)V
+	public abstract fun onUsb (Landroid/hardware/usb/UsbAccessory;Z)V
+	public abstract fun onWireless (Lcarlinkpro/sdk/WirelessTarget;)V
+}
+
+public final class carlinkpro/sdk/DiscoveryListener$DefaultImpls {
+	public static fun onDetached (Lcarlinkpro/sdk/DiscoveryListener;Landroid/hardware/usb/UsbAccessory;)V
+	public static fun onUnavailable (Lcarlinkpro/sdk/DiscoveryListener;Lcarlinkpro/sdk/Mode;)V
+	public static fun onUsb (Lcarlinkpro/sdk/DiscoveryListener;Landroid/hardware/usb/UsbAccessory;Z)V
+	public static fun onWireless (Lcarlinkpro/sdk/DiscoveryListener;Lcarlinkpro/sdk/WirelessTarget;)V
+}
+
+public final class carlinkpro/sdk/Endpoint {
+	public final fun getMode ()Lcarlinkpro/sdk/Mode;
+}
+
+public final class carlinkpro/sdk/Event {
+	public fun <init> (Lcarlinkpro/sdk/Phase;IJLcarlinkpro/sdk/Reason;)V
+	public synthetic fun <init> (Lcarlinkpro/sdk/Phase;IJLcarlinkpro/sdk/Reason;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcarlinkpro/sdk/Phase;
+	public final fun component2 ()I
+	public final fun component3 ()J
+	public final fun component4 ()Lcarlinkpro/sdk/Reason;
+	public final fun copy (Lcarlinkpro/sdk/Phase;IJLcarlinkpro/sdk/Reason;)Lcarlinkpro/sdk/Event;
+	public static synthetic fun copy$default (Lcarlinkpro/sdk/Event;Lcarlinkpro/sdk/Phase;IJLcarlinkpro/sdk/Reason;ILjava/lang/Object;)Lcarlinkpro/sdk/Event;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttempt ()I
+	public final fun getElapsedMs ()J
+	public final fun getPhase ()Lcarlinkpro/sdk/Phase;
+	public final fun getReason ()Lcarlinkpro/sdk/Reason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class carlinkpro/sdk/Format {
+	public fun <init> (IIIILcarlinkpro/sdk/Avc;Lcarlinkpro/sdk/Audio;I)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun component5 ()Lcarlinkpro/sdk/Avc;
+	public final fun component6 ()Lcarlinkpro/sdk/Audio;
+	public final fun component7 ()I
+	public final fun copy (IIIILcarlinkpro/sdk/Avc;Lcarlinkpro/sdk/Audio;I)Lcarlinkpro/sdk/Format;
+	public static synthetic fun copy$default (Lcarlinkpro/sdk/Format;IIIILcarlinkpro/sdk/Avc;Lcarlinkpro/sdk/Audio;IILjava/lang/Object;)Lcarlinkpro/sdk/Format;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAudio ()Lcarlinkpro/sdk/Audio;
+	public final fun getAvc ()Lcarlinkpro/sdk/Avc;
+	public final fun getBitrate ()I
+	public final fun getFps ()I
+	public final fun getHeight ()I
+	public final fun getSampleRate ()I
+	public final fun getWidth ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class carlinkpro/sdk/Listener {
+	public abstract fun onEvent (Lcarlinkpro/sdk/Event;)V
+	public abstract fun onKey (ILjava/lang/Integer;I)V
+	public abstract fun onKeyFrameRequest ()V
+	public abstract fun onStream (Lcarlinkpro/sdk/Output;)V
+	public abstract fun onTouch (Lcarlinkpro/sdk/Touch;)V
+}
+
+public final class carlinkpro/sdk/Listener$DefaultImpls {
+	public static fun onEvent (Lcarlinkpro/sdk/Listener;Lcarlinkpro/sdk/Event;)V
+	public static fun onKey (Lcarlinkpro/sdk/Listener;ILjava/lang/Integer;I)V
+	public static fun onKeyFrameRequest (Lcarlinkpro/sdk/Listener;)V
+	public static fun onStream (Lcarlinkpro/sdk/Listener;Lcarlinkpro/sdk/Output;)V
+	public static fun onTouch (Lcarlinkpro/sdk/Listener;Lcarlinkpro/sdk/Touch;)V
+}
+
+public final class carlinkpro/sdk/Mode : java/lang/Enum {
+	public static final field USB_DEBUGGING Lcarlinkpro/sdk/Mode;
+	public static final field USB_ONLY Lcarlinkpro/sdk/Mode;
+	public static final field WIRELESS Lcarlinkpro/sdk/Mode;
+	public static final field WIRELESS_DEBUGGING Lcarlinkpro/sdk/Mode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcarlinkpro/sdk/Mode;
+	public static fun values ()[Lcarlinkpro/sdk/Mode;
+}
+
+public final class carlinkpro/sdk/Output {
+	public final fun audio ([BJ)Z
+	public final fun configure ([B)Z
+	public final fun getActive ()Z
+	public final fun getFormat ()Lcarlinkpro/sdk/Format;
+	public final fun video ([BJZ)Z
+}
+
+public final class carlinkpro/sdk/Phase : java/lang/Enum {
+	public static final field CLOSED Lcarlinkpro/sdk/Phase;
+	public static final field CONNECTED Lcarlinkpro/sdk/Phase;
+	public static final field CONNECTING Lcarlinkpro/sdk/Phase;
+	public static final field IDLE Lcarlinkpro/sdk/Phase;
+	public static final field NEGOTIATING Lcarlinkpro/sdk/Phase;
+	public static final field PAUSED Lcarlinkpro/sdk/Phase;
+	public static final field PLAYING Lcarlinkpro/sdk/Phase;
+	public static final field RETRYING Lcarlinkpro/sdk/Phase;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcarlinkpro/sdk/Phase;
+	public static fun values ()[Lcarlinkpro/sdk/Phase;
+}
+
+public final class carlinkpro/sdk/Point {
+	public fun <init> (III)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun copy (III)Lcarlinkpro/sdk/Point;
+	public static synthetic fun copy$default (Lcarlinkpro/sdk/Point;IIIILjava/lang/Object;)Lcarlinkpro/sdk/Point;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()I
+	public final fun getX ()I
+	public final fun getY ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class carlinkpro/sdk/ProjectionSession : java/lang/AutoCloseable {
+	public fun <init> (Lcarlinkpro/sdk/Endpoint;Lcarlinkpro/sdk/Listener;I)V
+	public synthetic fun <init> (Lcarlinkpro/sdk/Endpoint;Lcarlinkpro/sdk/Listener;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun awaitClosed (J)Z
+	public fun close ()V
+	public final fun diagnostics ()Lcarlinkpro/sdk/Diagnostics;
+	public final fun getState ()Lcarlinkpro/sdk/Event;
+	public final fun start ()Lcarlinkpro/sdk/ProjectionSession;
+}
+
+public final class carlinkpro/sdk/Reason : java/lang/Enum {
+	public static final field APPROVAL_REQUIRED Lcarlinkpro/sdk/Reason;
+	public static final field CANCELLED Lcarlinkpro/sdk/Reason;
+	public static final field DENIED Lcarlinkpro/sdk/Reason;
+	public static final field DISCONNECTED Lcarlinkpro/sdk/Reason;
+	public static final field ERROR Lcarlinkpro/sdk/Reason;
+	public static final field INVALID Lcarlinkpro/sdk/Reason;
+	public static final field LOST Lcarlinkpro/sdk/Reason;
+	public static final field PAIR_AGAIN Lcarlinkpro/sdk/Reason;
+	public static final field REJECTED Lcarlinkpro/sdk/Reason;
+	public static final field TIMEOUT Lcarlinkpro/sdk/Reason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcarlinkpro/sdk/Reason;
+	public static fun values ()[Lcarlinkpro/sdk/Reason;
+}
+
+public final class carlinkpro/sdk/Routes {
+	public fun <init> (Lkotlin/jvm/functions/Function1;Lcarlinkpro/SessionOptions;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function1;Lcarlinkpro/SessionOptions;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun debug (Lcarlinkpro/sdk/Mode;I)Lcarlinkpro/sdk/Endpoint;
+	public final fun usb (Landroid/hardware/usb/UsbManager;Landroid/hardware/usb/UsbAccessory;)Lcarlinkpro/sdk/Endpoint;
+	public final fun wireless (Landroid/content/Context;Landroid/bluetooth/BluetoothDevice;Ljava/net/Inet4Address;ZLkotlin/jvm/functions/Function0;)Lcarlinkpro/sdk/Endpoint;
+	public final fun wireless (Landroid/content/Context;Lcarlinkpro/sdk/WirelessTarget;Ljava/net/Inet4Address;ZLkotlin/jvm/functions/Function0;)Lcarlinkpro/sdk/Endpoint;
+	public final fun wireless (Ljava/net/Inet4Address;Lkotlin/jvm/functions/Function1;)Lcarlinkpro/sdk/Endpoint;
+	public static synthetic fun wireless$default (Lcarlinkpro/sdk/Routes;Landroid/content/Context;Landroid/bluetooth/BluetoothDevice;Ljava/net/Inet4Address;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lcarlinkpro/sdk/Endpoint;
+	public static synthetic fun wireless$default (Lcarlinkpro/sdk/Routes;Landroid/content/Context;Lcarlinkpro/sdk/WirelessTarget;Ljava/net/Inet4Address;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lcarlinkpro/sdk/Endpoint;
+	public static synthetic fun wireless$default (Lcarlinkpro/sdk/Routes;Ljava/net/Inet4Address;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcarlinkpro/sdk/Endpoint;
+}
+
+public final class carlinkpro/sdk/ScreenCapture {
+	public fun <init> (Landroid/media/projection/MediaProjection;IZ)V
+	public synthetic fun <init> (Landroid/media/projection/MediaProjection;IZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun start (Lcarlinkpro/sdk/Endpoint;Lcarlinkpro/sdk/Listener;I)Lcarlinkpro/sdk/ProjectionSession;
+	public static synthetic fun start$default (Lcarlinkpro/sdk/ScreenCapture;Lcarlinkpro/sdk/Endpoint;Lcarlinkpro/sdk/Listener;IILjava/lang/Object;)Lcarlinkpro/sdk/ProjectionSession;
+}
+
+public final class carlinkpro/sdk/Touch {
+	public static final field LIMIT I
+	public fun <init> (IIILjava/util/List;Z)V
+	public synthetic fun <init> (IIILjava/util/List;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Z
+	public final fun copy (IIILjava/util/List;Z)Lcarlinkpro/sdk/Touch;
+	public static synthetic fun copy$default (Lcarlinkpro/sdk/Touch;IIILjava/util/List;ZILjava/lang/Object;)Lcarlinkpro/sdk/Touch;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun fit (II)Lcarlinkpro/sdk/Touch;
+	public final fun getAction ()I
+	public final fun getGesture ()Z
+	public final fun getHeight ()I
+	public final fun getPoints ()Ljava/util/List;
+	public final fun getWidth ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class carlinkpro/sdk/WirelessTarget {
+	public final fun getDevice ()Landroid/bluetooth/BluetoothDevice;
+	public final fun getName ()Ljava/lang/String;
+}
+
+public final class org/aionlink/bluetooth/BleNegotiator {
+	public fun <init> (Landroid/content/Context;)V
+	public final fun cancel (Ljava/lang/String;)V
+	public static synthetic fun cancel$default (Lorg/aionlink/bluetooth/BleNegotiator;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun readAvailableServerInfo (Landroid/bluetooth/BluetoothDevice;Lkotlin/jvm/functions/Function1;)V
+	public final fun reset ()V
+	public final fun start (Landroid/bluetooth/BluetoothDevice;Lorg/aionlink/iccoa/ClientInfo;Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class org/aionlink/bluetooth/BluetoothDiscovery {
+	public fun <init> (Landroid/content/Context;)V
+	public final fun getDevices ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun hasPermissions ()Z
+	public final fun isScanning ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun observedBleDevice (Ljava/lang/String;)Landroid/bluetooth/BluetoothDevice;
+	public final fun requiredPermissions ()[Ljava/lang/String;
+	public final fun start (ZLkotlin/jvm/functions/Function1;)V
+	public static synthetic fun start$default (Lorg/aionlink/bluetooth/BluetoothDiscovery;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun stop (Ljava/lang/String;)V
+	public static synthetic fun stop$default (Lorg/aionlink/bluetooth/BluetoothDiscovery;Ljava/lang/String;ILjava/lang/Object;)V
+}
+
+public final class org/aionlink/bluetooth/BootstrapStage : java/lang/Enum {
+	public static final field CANCELLED Lorg/aionlink/bluetooth/BootstrapStage;
+	public static final field CONNECTING Lorg/aionlink/bluetooth/BootstrapStage;
+	public static final field ERROR Lorg/aionlink/bluetooth/BootstrapStage;
+	public static final field IDLE Lorg/aionlink/bluetooth/BootstrapStage;
+	public static final field MTU Lorg/aionlink/bluetooth/BootstrapStage;
+	public static final field READING_SERVER Lorg/aionlink/bluetooth/BootstrapStage;
+	public static final field SERVER_RECEIVED Lorg/aionlink/bluetooth/BootstrapStage;
+	public static final field SERVICES Lorg/aionlink/bluetooth/BootstrapStage;
+	public static final field SUBSCRIBING Lorg/aionlink/bluetooth/BootstrapStage;
+	public static final field WAITING_SERVER Lorg/aionlink/bluetooth/BootstrapStage;
+	public static final field WRITING Lorg/aionlink/bluetooth/BootstrapStage;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/aionlink/bluetooth/BootstrapStage;
+	public static fun values ()[Lorg/aionlink/bluetooth/BootstrapStage;
+}
+
+public final class org/aionlink/bluetooth/BootstrapStatus {
+	public fun <init> ()V
+	public fun <init> (Lorg/aionlink/bluetooth/BootstrapStage;IIILjava/lang/String;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Lorg/aionlink/bluetooth/BootstrapStage;IIILjava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lorg/aionlink/bluetooth/BootstrapStage;
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Z
+	public final fun copy (Lorg/aionlink/bluetooth/BootstrapStage;IIILjava/lang/String;Ljava/lang/String;Z)Lorg/aionlink/bluetooth/BootstrapStatus;
+	public static synthetic fun copy$default (Lorg/aionlink/bluetooth/BootstrapStatus;Lorg/aionlink/bluetooth/BootstrapStage;IIILjava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Lorg/aionlink/bluetooth/BootstrapStatus;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBusy ()Z
+	public final fun getBytesReceived ()I
+	public final fun getBytesSent ()I
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getMode ()Ljava/lang/String;
+	public final fun getMtu ()I
+	public final fun getStage ()Lorg/aionlink/bluetooth/BootstrapStage;
+	public final fun getWriteConfirmed ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/bluetooth/GattInspector {
+	public fun <init> (Landroid/content/Context;)V
+	public final fun cancel ()V
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun inspect (Ljava/lang/String;Landroid/bluetooth/BluetoothDevice;Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class org/aionlink/usb/ObservedAccessory {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;ZZ)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;ZZ)Lorg/aionlink/usb/ObservedAccessory;
+	public static synthetic fun copy$default (Lorg/aionlink/usb/ObservedAccessory;Ljava/lang/String;Ljava/lang/String;ZZILjava/lang/Object;)Lorg/aionlink/usb/ObservedAccessory;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getObservedIccoa ()Z
+	public final fun getPermission ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/usb/UsbAccessoryClient {
+	public fun <init> (Landroid/content/Context;Lkotlin/jvm/functions/Function1;)V
+	public final fun close ()V
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun refresh ()V
+	public final fun request (Ljava/lang/String;Z)V
+	public final fun stop (Ljava/lang/String;)V
+	public static synthetic fun stop$default (Lorg/aionlink/usb/UsbAccessoryClient;Ljava/lang/String;ILjava/lang/Object;)V
+}
+
+public final class org/aionlink/usb/UsbSnapshot {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;ILjava/lang/Boolean;Lorg/aionlink/usb/UsbStage;JIILjava/util/Set;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/List;ILjava/lang/Boolean;Lorg/aionlink/usb/UsbStage;JIILjava/util/Set;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/lang/Boolean;
+	public final fun component4 ()Lorg/aionlink/usb/UsbStage;
+	public final fun component5 ()J
+	public final fun component6 ()I
+	public final fun component7 ()I
+	public final fun component8 ()Ljava/util/Set;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/List;ILjava/lang/Boolean;Lorg/aionlink/usb/UsbStage;JIILjava/util/Set;Ljava/lang/String;)Lorg/aionlink/usb/UsbSnapshot;
+	public static synthetic fun copy$default (Lorg/aionlink/usb/UsbSnapshot;Ljava/util/List;ILjava/lang/Boolean;Lorg/aionlink/usb/UsbStage;JIILjava/util/Set;Ljava/lang/String;ILjava/lang/Object;)Lorg/aionlink/usb/UsbSnapshot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccessories ()Ljava/util/List;
+	public final fun getBusy ()Z
+	public final fun getBytesRead ()J
+	public final fun getFrames ()I
+	public final fun getHostDevices ()I
+	public final fun getKnownPorts ()Ljava/util/Set;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getRequestsSent ()I
+	public final fun getStage ()Lorg/aionlink/usb/UsbStage;
+	public final fun getUsbPower ()Ljava/lang/Boolean;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/usb/UsbStage : java/lang/Enum {
+	public static final field CLOSED Lorg/aionlink/usb/UsbStage;
+	public static final field COMPLETE Lorg/aionlink/usb/UsbStage;
+	public static final field ERROR Lorg/aionlink/usb/UsbStage;
+	public static final field IDLE Lorg/aionlink/usb/UsbStage;
+	public static final field OBSERVING Lorg/aionlink/usb/UsbStage;
+	public static final field OPENING Lorg/aionlink/usb/UsbStage;
+	public static final field WAITING_PERMISSION Lorg/aionlink/usb/UsbStage;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/aionlink/usb/UsbStage;
+	public static fun values ()[Lorg/aionlink/usb/UsbStage;
+}
+
+public final class org/aionlink/wifi/AccessPointRequestKt {
+	public static final fun accessPointRequest (Lorg/aionlink/iccoa/ServerInfo;)Landroid/net/NetworkRequest;
+}
+
+public final class org/aionlink/wifi/AuthExchangeStatus {
+	public fun <init> ()V
+	public fun <init> (Lorg/aionlink/wifi/AuthProbeStage;Ljava/lang/String;)V
+	public synthetic fun <init> (Lorg/aionlink/wifi/AuthProbeStage;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lorg/aionlink/wifi/AuthProbeStage;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lorg/aionlink/wifi/AuthProbeStage;Ljava/lang/String;)Lorg/aionlink/wifi/AuthExchangeStatus;
+	public static synthetic fun copy$default (Lorg/aionlink/wifi/AuthExchangeStatus;Lorg/aionlink/wifi/AuthProbeStage;Ljava/lang/String;ILjava/lang/Object;)Lorg/aionlink/wifi/AuthExchangeStatus;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBusy ()Z
+	public final fun getDetail ()Ljava/lang/String;
+	public final fun getStage ()Lorg/aionlink/wifi/AuthProbeStage;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/wifi/AuthProbeStage : java/lang/Enum {
+	public static final field CANCELLED Lorg/aionlink/wifi/AuthProbeStage;
+	public static final field FINISHED Lorg/aionlink/wifi/AuthProbeStage;
+	public static final field IDLE Lorg/aionlink/wifi/AuthProbeStage;
+	public static final field RUNNING Lorg/aionlink/wifi/AuthProbeStage;
+	public static final field UNAVAILABLE Lorg/aionlink/wifi/AuthProbeStage;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/aionlink/wifi/AuthProbeStage;
+	public static fun values ()[Lorg/aionlink/wifi/AuthProbeStage;
+}
+
+public final class org/aionlink/wifi/AuthProbeStatus {
+	public fun <init> ()V
+	public fun <init> (Lorg/aionlink/wifi/AuthProbeStage;Ljava/lang/String;Ljava/lang/Long;)V
+	public synthetic fun <init> (Lorg/aionlink/wifi/AuthProbeStage;Ljava/lang/String;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lorg/aionlink/wifi/AuthProbeStage;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun copy (Lorg/aionlink/wifi/AuthProbeStage;Ljava/lang/String;Ljava/lang/Long;)Lorg/aionlink/wifi/AuthProbeStatus;
+	public static synthetic fun copy$default (Lorg/aionlink/wifi/AuthProbeStatus;Lorg/aionlink/wifi/AuthProbeStage;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lorg/aionlink/wifi/AuthProbeStatus;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBusy ()Z
+	public final fun getDetail ()Ljava/lang/String;
+	public final fun getElapsedMs ()Ljava/lang/Long;
+	public final fun getStage ()Lorg/aionlink/wifi/AuthProbeStage;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/wifi/LocalP2p {
+	public fun <init> (Lorg/aionlink/iccoa/PlatformP2pAddress;Z)V
+	public final fun getAddress ()Ljava/lang/String;
+	public final fun getPlatformAddress ()Lorg/aionlink/iccoa/PlatformP2pAddress;
+	public final fun getSupports5Ghz ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/aionlink/wifi/NetworkStage : java/lang/Enum {
+	public static final field CANCELLED Lorg/aionlink/wifi/NetworkStage;
+	public static final field CONNECTED Lorg/aionlink/wifi/NetworkStage;
+	public static final field CONNECTING Lorg/aionlink/wifi/NetworkStage;
+	public static final field ERROR Lorg/aionlink/wifi/NetworkStage;
+	public static final field IDLE Lorg/aionlink/wifi/NetworkStage;
+	public static final field PREPARING Lorg/aionlink/wifi/NetworkStage;
+	public static final field READY Lorg/aionlink/wifi/NetworkStage;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/aionlink/wifi/NetworkStage;
+	public static fun values ()[Lorg/aionlink/wifi/NetworkStage;
+}
+
+public final class org/aionlink/wifi/P2pConnector {
+	public fun <init> (Landroid/content/Context;)V
+	public final fun connect (Lorg/aionlink/iccoa/ServerInfo;)V
+	public final fun getAuthExchange ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getAuthProbe ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getAuthProbeCount ()I
+	public final fun getLastAuthProbe ()Lorg/aionlink/wifi/AuthProbeStatus;
+	public final fun getOnSessionAuthenticated ()Lkotlin/jvm/functions/Function2;
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getSystemWifiHandoff ()Z
+	public final fun hasPermissions ()Z
+	public final fun prepare (Lkotlin/jvm/functions/Function1;)V
+	public final fun probeAuthChannel ()V
+	public final fun requiredPermissions ()[Ljava/lang/String;
+	public final fun setOnSessionAuthenticated (Lkotlin/jvm/functions/Function2;)V
+	public final fun startAuthExchange ([B[BLjava/lang/String;)V
+	public final fun stop (Ljava/lang/String;)V
+	public static synthetic fun stop$default (Lorg/aionlink/wifi/P2pConnector;Ljava/lang/String;ILjava/lang/Object;)V
+}
+
+public final class org/aionlink/wifi/P2pStatus {
+	public fun <init> ()V
+	public fun <init> (Lorg/aionlink/wifi/NetworkStage;Ljava/lang/String;Lorg/aionlink/iccoa/NetworkMode;)V
+	public synthetic fun <init> (Lorg/aionlink/wifi/NetworkStage;Ljava/lang/String;Lorg/aionlink/iccoa/NetworkMode;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lorg/aionlink/wifi/NetworkStage;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lorg/aionlink/iccoa/NetworkMode;
+	public final fun copy (Lorg/aionlink/wifi/NetworkStage;Ljava/lang/String;Lorg/aionlink/iccoa/NetworkMode;)Lorg/aionlink/wifi/P2pStatus;
+	public static synthetic fun copy$default (Lorg/aionlink/wifi/P2pStatus;Lorg/aionlink/wifi/NetworkStage;Ljava/lang/String;Lorg/aionlink/iccoa/NetworkMode;ILjava/lang/Object;)Lorg/aionlink/wifi/P2pStatus;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBusy ()Z
+	public final fun getHandoffActive ()Z
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getMode ()Lorg/aionlink/iccoa/NetworkMode;
+	public final fun getStage ()Lorg/aionlink/wifi/NetworkStage;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

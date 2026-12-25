@@ -111,7 +111,14 @@ class AndroidProjection(
         fun setup(): Surface {
             val encoder = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
             video = encoder
-            encoder.configure(videoFormat(stream.mode), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+            try {
+                encoder.configure(videoFormat(stream.mode), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+            } catch (e: RuntimeException) {
+                if (e !is IllegalArgumentException && e !is IllegalStateException) throw e
+                // Refused profile and level: use the encoder's own defaults, which for AVC is the baseline profile.
+                encoder.reset()
+                encoder.configure(videoDefaults(stream.mode), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+            }
             val input = encoder.createInputSurface()
             surface = input
             encoder.start()
@@ -230,15 +237,26 @@ internal fun annexB(config: ByteArray, frame: ByteArray, key: Boolean): ByteArra
     return config + frame
 }
 
-internal fun videoFormat(mode: WfdVideoMode) =
+/** The negotiated profile and level. The OMX encoders of older Android versions refuse a profile without a level. */
+internal fun videoFormat(mode: WfdVideoMode) = videoDefaults(mode).apply {
+    setInteger(MediaFormat.KEY_PROFILE, if (mode.profile == 1)
+        MediaCodecInfo.CodecProfileLevel.AVCProfileConstrainedBaseline else MediaCodecInfo.CodecProfileLevel.AVCProfileConstrainedHigh)
+    setInteger(MediaFormat.KEY_LEVEL, when (mode.level) { // Wi-Fi Display level bitmap
+        1 -> MediaCodecInfo.CodecProfileLevel.AVCLevel31
+        2 -> MediaCodecInfo.CodecProfileLevel.AVCLevel32
+        4 -> MediaCodecInfo.CodecProfileLevel.AVCLevel4
+        8 -> MediaCodecInfo.CodecProfileLevel.AVCLevel41
+        else -> MediaCodecInfo.CodecProfileLevel.AVCLevel42
+    })
+}
+
+private fun videoDefaults(mode: WfdVideoMode) =
     MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, mode.width, mode.height).apply {
         setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
         setInteger(MediaFormat.KEY_BIT_RATE, WfdFormats.videoBitrate(mode.width, mode.height, mode.fps))
         setInteger(MediaFormat.KEY_FRAME_RATE, mode.fps)
         setFloat(MediaFormat.KEY_MAX_FPS_TO_ENCODER, mode.fps.toFloat())
         setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
-        setInteger(MediaFormat.KEY_PROFILE, if (mode.profile == 1)
-            MediaCodecInfo.CodecProfileLevel.AVCProfileConstrainedBaseline else MediaCodecInfo.CodecProfileLevel.AVCProfileConstrainedHigh)
     }
 
 internal fun aacFormat() = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, 48000, 2).apply {

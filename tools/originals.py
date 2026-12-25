@@ -21,8 +21,17 @@ def tree(ref):
 
 
 # Verification layout paths are maintained alongside the baseline and are never pinned.
-LAYOUT_FILES = {"project", ".github/workflows/sdk.yml"}
-LAYOUT_DIRS = ("docs/", "tools/", "tests/", "release/")
+LAYOUT_FILES = {
+    "project", ".gitignore",
+    # Project documents
+    "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "NOTICE",
+    # Gradle packaging of the pinned sources
+    "build.gradle.kts", "settings.gradle.kts", "gradle.properties", "gradlew", "gradlew.bat", "jitpack.yml",
+    # Exact files inside pinned directories. Everything else there stays refused.
+    "engine/build.gradle.kts", "engine/api/engine.api",
+    "sdk/build.gradle.kts", "sdk/api/sdk.api", "sdk/gradle/AndroidManifest.xml",
+}
+LAYOUT_DIRS = (".github/", "docs/", "example/", "gradle/", "tools/", "tests/", "release/")
 
 
 def layout(name):
