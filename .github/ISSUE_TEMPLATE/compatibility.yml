@@ -1,0 +1,35 @@
+name: Head unit report
+description: Result of a test with a physical head unit on a bench or in a parked car
+labels: [compatibility]
+body:
+  - type: markdown
+    attributes:
+      value: Test only equipment you are authorized to use, and never while driving. Remove PINs, serial numbers and vehicle identifiers.
+  - type: input
+    id: unit
+    attributes: { label: Head unit, description: "Make, model, year and software version." }
+    validations: { required: true }
+  - type: input
+    id: phone
+    attributes: { label: Phone and Android version }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: CarLinkPro version or commit }
+    validations: { required: true }
+  - type: checkboxes
+    id: results
+    attributes:
+      label: What worked
+      options:
+        - label: Found by discovery
+        - label: Paired with the PIN
+        - label: Resumed over USB without the PIN
+        - label: Picture
+        - label: Sound
+        - label: Touch
+        - label: Recovered after unplugging or losing Wi-Fi
+  - type: textarea
+    id: diagnostics
+    attributes: { label: Diagnostics, description: "The last phase and reason, and session.diagnostics().", render: text }
+    validations: { required: true }
