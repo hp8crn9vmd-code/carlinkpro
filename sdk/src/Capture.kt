@@ -94,7 +94,7 @@ class ScreenCapture(private val projection: MediaProjection, private val density
         var source: AudioRecord? = null
         var audio: AudioWriter? = null
         try {
-            codec.configure(encoderFormat(f), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+            configureEncoder(codec, f)
             surface = codec.createInputSurface()
             codec.start()
             if (playback && f.audio != Audio.NONE) {
@@ -156,20 +156,52 @@ class ScreenCapture(private val projection: MediaProjection, private val density
     }
 }
 
-internal fun encoderFormat(f: Format): MediaFormat {
-    val profile = when (f.avc) {
+/**
+ * Configures [codec] for [f]. The negotiated profile is requested with a matching level: the OMX encoders of older
+ * Android versions refuse a profile without one. An encoder that still refuses both is reset and configured with its
+ * own defaults, which for AVC is the baseline profile.
+ */
+internal fun configureEncoder(codec: MediaCodec, f: Format) {
+    try {
+        codec.configure(encoderFormat(f), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+    } catch (e: RuntimeException) {
+        // IllegalArgumentException for a refused key, MediaCodec.CodecException for a refused configuration.
+        if (e !is IllegalArgumentException && e !is IllegalStateException) throw e
+        codec.reset()
+        codec.configure(defaultsFormat(f), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+    }
+}
+
+internal fun encoderFormat(f: Format): MediaFormat = defaultsFormat(f).apply {
+    setInteger(MediaFormat.KEY_PROFILE, when (f.avc) {
         Avc.BASELINE -> MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline
         Avc.CONSTRAINED_HIGH -> MediaCodecInfo.CodecProfileLevel.AVCProfileConstrainedHigh
         Avc.CONSTRAINED_BASELINE -> MediaCodecInfo.CodecProfileLevel.AVCProfileConstrainedBaseline
-    }
-    return MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, f.width, f.height).apply {
+    })
+    setInteger(MediaFormat.KEY_LEVEL, avcLevel(f))
+}
+
+/** The negotiated size, frame rate and bitrate, with the encoder's own profile and level. */
+private fun defaultsFormat(f: Format): MediaFormat =
+    MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, f.width, f.height).apply {
         setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
-        setInteger(MediaFormat.KEY_PROFILE, profile)
         setInteger(MediaFormat.KEY_FRAME_RATE, f.fps)
         setFloat(MediaFormat.KEY_MAX_FPS_TO_ENCODER, f.fps.toFloat())
         setInteger(MediaFormat.KEY_BIT_RATE, f.bitrate)
         setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
     }
+
+/** The lowest Wi-Fi Display H.264 level (3.1 to 4.2, ITU-T H.264 table A-1) whose limits fit [f]. */
+internal fun avcLevel(f: Format): Int {
+    val frame = ((f.width + 15) / 16).toLong() * ((f.height + 15) / 16)
+    val rate = frame * f.fps
+    val kbps = (f.bitrate.toLong() + 999) / 1000
+    val levels = listOf( // level, max frame size in macroblocks, max macroblocks per second, max kbit/s
+        listOf(MediaCodecInfo.CodecProfileLevel.AVCLevel31, 3600, 108000, 14000),
+        listOf(MediaCodecInfo.CodecProfileLevel.AVCLevel32, 5120, 216000, 20000),
+        listOf(MediaCodecInfo.CodecProfileLevel.AVCLevel4, 8192, 245760, 20000))
+    return levels.firstOrNull { (_, size, speed, bits) -> frame <= size && rate <= speed && kbps <= bits }?.get(0)
+        ?: MediaCodecInfo.CodecProfileLevel.AVCLevel42
 }
 
 private fun ByteBuffer.copyBytes() = ByteArray(remaining()).also { get(it) }

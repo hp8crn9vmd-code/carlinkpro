@@ -103,6 +103,8 @@ class AdapterTest {
         assertEquals(1920, format.getInteger(MediaFormat.KEY_WIDTH))
         assertEquals(1080, format.getInteger(MediaFormat.KEY_HEIGHT))
         assertEquals(30, format.getInteger(MediaFormat.KEY_FRAME_RATE))
+        // Older encoders refuse a profile without a level. The sink above offered level 4.0.
+        assertEquals(android.media.MediaCodecInfo.CodecProfileLevel.AVCLevel4, format.getInteger(MediaFormat.KEY_LEVEL))
         assertEquals(48000, aacFormat().getInteger(MediaFormat.KEY_SAMPLE_RATE))
         assertEquals(2, aacFormat().getInteger(MediaFormat.KEY_CHANNEL_COUNT))
         val csd = byteArrayOf(0,0,0,1,0x67)
