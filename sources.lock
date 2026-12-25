@@ -3,7 +3,7 @@
 062dfec34be4d4e118bb7ac9bac40a7d9556cf12 android/core/src/test/kotlin/org/aionlink/core/BackgroundHandoffTest.kt
 d35712788c9c1ecdb9b0018e0fba7381011d3d68 android/core/src/test/kotlin/org/aionlink/core/SessionTest.kt
 96a8f01f7642f1ad1b9a71e87d1e5e72b3d460d6 android/projection/src/main/kotlin/org/aionlink/projection/TsRtpStreamer.kt
-cddd6941870154a6f148126cc0b2847d7489a7a5 android/projection/src/main/kotlin/org/aionlink/projection/Uibc.kt
+afb80ed591c23e69c95931f5c47ef160221a483d android/projection/src/main/kotlin/org/aionlink/projection/Uibc.kt
 4e48cdaec333a67267ce4d82e6f01df91bbbe5f8 android/projection/src/main/kotlin/org/aionlink/projection/WfdFormats.kt
 b3d69723317c9233821e9d631eacad1e0e3f5f01 android/projection/src/main/kotlin/org/aionlink/projection/WfdSource.kt
 4412a50ce835f323b0959d60918b68ea11a533df android/projection/src/test/kotlin/org/aionlink/projection/TsRtpStreamerTest.kt

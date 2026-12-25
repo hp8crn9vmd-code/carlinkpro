@@ -58,13 +58,15 @@ class UibcParser {
 object UibcMapper {
     fun map(x: Int, y: Int, videoWidth: Int, videoHeight: Int, screenWidth: Int, screenHeight: Int): Pair<Float, Float>? {
         if (videoWidth <= 0 || videoHeight <= 0 || screenWidth <= 0 || screenHeight <= 0) return null
-        val scale = minOf(videoWidth.toFloat() / screenWidth, videoHeight.toFloat() / screenHeight)
-        val offsetX = (videoWidth - screenWidth * scale) / 2f
-        val offsetY = (videoHeight - screenHeight * scale) / 2f
-        val px = (x - offsetX) / scale
-        val py = (y - offsetY) / scale
-        if (px < 0f || py < 0f || px >= screenWidth || py >= screenHeight) return null
-        return px to py
+        val limit = 1 shl 20 // Keeps every product inside Long; far beyond any display.
+        if (maxOf(videoWidth, videoHeight, screenWidth, screenHeight) > limit || x !in -limit..limit || y !in -limit..limit) return null
+        // Exact rational inverse with integer bounds checks; one correctly rounded division per axis.
+        val w = videoWidth.toLong(); val h = videoHeight.toLong(); val sw = screenWidth.toLong(); val sh = screenHeight.toLong()
+        val xn: Long; val xd: Long; val yn: Long; val yd: Long
+        if (w * sh <= h * sw) { xn = x * sw; xd = w; yn = 2L * y * sw - (h * sw - sh * w); yd = 2 * w }
+        else { xn = 2L * x * sh - (w * sh - sw * h); xd = 2 * h; yn = y * sh; yd = h }
+        if (xn < 0 || yn < 0 || xn >= sw * xd || yn >= sh * yd) return null
+        return (xn.toDouble() / xd).toFloat() to (yn.toDouble() / yd).toFloat()
     }
 }
 

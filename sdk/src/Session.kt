@@ -24,16 +24,21 @@ data class Touch(val action: Int, val width: Int, val height: Int, val points: L
     /** Aspect-fit, centered content. Reject the entire gesture if any pointer is in a bar. */
     fun fit(contentWidth: Int, contentHeight: Int): Touch? {
         if (minOf(width, height, contentWidth, contentHeight) <= 0 || points.isEmpty()) return null
-        val scale = minOf(width.toDouble() / contentWidth, height.toDouble() / contentHeight)
-        val left = (width - contentWidth * scale) / 2
-        val top = (height - contentHeight * scale) / 2
+        if (maxOf(width, height, contentWidth, contentHeight) > LIMIT) return null
+        // Exact integer arithmetic: each coordinate is numerator / denominator, so no rounding moves a pixel or a bar edge.
+        val w = width.toLong(); val h = height.toLong(); val cw = contentWidth.toLong(); val ch = contentHeight.toLong()
+        val widthLimited = w * ch <= h * cw
         return copy(width = contentWidth, height = contentHeight, points = points.map {
-            val x = (it.x - left) / scale
-            val y = (it.y - top) / scale
-            if (x < 0 || y < 0 || x >= contentWidth || y >= contentHeight) return null
-            Point(it.id, x.toInt(), y.toInt())
+            val xn: Long; val xd: Long; val yn: Long; val yd: Long
+            if (it.x !in -LIMIT..LIMIT || it.y !in -LIMIT..LIMIT) return null
+            if (widthLimited) { xn = it.x * cw; xd = w; yn = 2L * it.y * cw - (h * cw - ch * w); yd = 2 * w }
+            else { xn = 2L * it.x * ch - (w * ch - cw * h); xd = 2 * h; yn = it.y * ch; yd = h }
+            if (xn < 0 || yn < 0 || xn >= cw * xd || yn >= ch * yd) return null
+            Point(it.id, (xn / xd).toInt(), (yn / yd).toInt())
         })
     }
+
+    private companion object { const val LIMIT = 1 shl 20 } // Keeps every product inside Long; far beyond any display.
 }
 
 data class Event(val phase: Phase, val attempt: Int, val elapsedMs: Long, val reason: Reason? = null)
